@@ -3,29 +3,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Говорилка — Приватный войс-чат</title>
+  <title>🎄 Говорилка — Новогодний войс-чат</title>
   <style>
     :root {
-      --bg-dark: #0f1117;
-      --bg-sidebar: #161922;
-      --bg-panel: #1d212d;
-      --bg-hover: #262b3b;
-      --bg-input: #12151d;
-      --border: #2a3042;
-      --text: #edf0f7;
-      --text-muted: #8f98b2;
-      --accent: #5865f2;
-      --accent-hover: #4752c4;
-      --green: #23a55a;
-      --danger: #ed4245;
-      --warn: #f0b232;
-      --radius: 12px;
+      --bg-night: #070d19;
+      --bg-glass: rgba(15, 25, 44, 0.76);
+      --bg-glass-strong: rgba(12, 20, 36, 0.88);
+      --bg-card: rgba(21, 34, 58, 0.78);
+      --bg-hover: rgba(34, 52, 86, 0.82);
+      --bg-input: rgba(8, 15, 28, 0.85);
+      --border: rgba(180, 212, 255, 0.14);
+      --border-bright: rgba(210, 232, 255, 0.26);
+      --text: #f2f6ff;
+      --text-muted: #99aecf;
+      --crimson: #d9384a;
+      --crimson-hover: #ea4759;
+      --pine: #22b573;
+      --gold: #f5c451;
+      --ice: #6bb6ff;
+      --danger: #ef4755;
+      --radius: 16px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
       height: 100%;
-      background: var(--bg-dark);
+      background:
+        radial-gradient(900px 460px at 12% -8%, rgba(34, 181, 115, 0.16), transparent 62%),
+        radial-gradient(760px 420px at 88% 0%, rgba(217, 56, 74, 0.16), transparent 60%),
+        radial-gradient(700px 500px at 50% 108%, rgba(107, 182, 255, 0.12), transparent 65%),
+        var(--bg-night);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       overflow: hidden;
@@ -38,104 +45,216 @@
       background: none;
       cursor: pointer;
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button:disabled { opacity: 0.42; cursor: not-allowed; }
     input, select { font: inherit; color: inherit; }
-    a { color: #8c9eff; text-decoration: none; }
+    a { color: #8ec5ff; text-decoration: none; }
     a:hover { text-decoration: underline; }
+
+    /* Тонкий аккуратный скроллбар */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(180, 212, 255, 0.18); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(180, 212, 255, 0.32); }
+
+    /* ===================================================================== */
+    /* SNOW CANVAS & FESTIVE GARLAND                                         */
+    /* ===================================================================== */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      transition: opacity 0.35s ease;
+    }
+    body.snow-off #snowCanvas { opacity: 0; }
+
+    .garland {
+      position: fixed;
+      top: -4px;
+      left: 0;
+      right: 0;
+      height: 28px;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 10px;
+      pointer-events: none;
+      z-index: 45;
+      overflow: hidden;
+      transition: opacity 0.35s ease;
+    }
+    body.snow-off .garland { opacity: 0; }
+    .garland::before {
+      content: "";
+      position: absolute;
+      top: 5px;
+      left: -20px;
+      right: -20px;
+      height: 12px;
+      border-bottom: 1.5px solid rgba(170, 200, 240, 0.22);
+      border-radius: 50%;
+    }
+    .bulb {
+      width: 8px;
+      height: 12px;
+      border-radius: 50% 50% 45% 45%;
+      margin-top: 7px;
+      position: relative;
+      animation: twinkle 2.8s ease-in-out infinite;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -3px;
+      left: 2px;
+      width: 4px;
+      height: 4px;
+      border-radius: 2px;
+      background: #2c3a54;
+    }
+    .bulb.gold { background: #ffd970; box-shadow: 0 0 11px 2px rgba(255, 217, 112, 0.7); }
+    .bulb.red  { background: #ff5c6c; box-shadow: 0 0 11px 2px rgba(255, 92, 108, 0.68); animation-delay: 0.7s; }
+    .bulb.mint { background: #3fe09b; box-shadow: 0 0 11px 2px rgba(63, 224, 155, 0.65); animation-delay: 1.4s; }
+    .bulb.ice  { background: #74c4ff; box-shadow: 0 0 11px 2px rgba(116, 196, 255, 0.68); animation-delay: 2.1s; }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.95; transform: scale(1); }
+      50% { opacity: 0.48; transform: scale(0.92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb { animation: none; }
+    }
 
     /* ===================================================================== */
     /* LOBBY VIEW                                                            */
     /* ===================================================================== */
     .lobby {
+      position: relative;
+      z-index: 10;
       height: 100dvh;
       width: 100vw;
       overflow-y: auto;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
-      background:
-        radial-gradient(600px 300px at 50% 0%, rgba(88, 101, 242, 0.14), transparent 70%),
-        var(--bg-dark);
+      padding: 28px 18px 20px;
     }
     .lobby.hidden { display: none; }
 
     .lobby-card {
       width: 100%;
-      max-width: 440px;
-      background: var(--bg-sidebar);
+      max-width: 450px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 26px 24px;
+      border-top: 1px solid rgba(255, 225, 160, 0.28);
+      border-radius: 22px;
+      padding: 26px 24px 22px;
       display: flex;
       flex-direction: column;
       gap: 18px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.52),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
     }
 
     .lobby-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
     }
     .brand {
       display: flex;
       align-items: center;
       gap: 9px;
       font-weight: 800;
-      font-size: 18px;
+      font-size: 19px;
       letter-spacing: 0.2px;
     }
-    .brand-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
+    .brand-title {
+      background: linear-gradient(120deg, #ffffff 15%, #ffe299 65%, #b8e1ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
+    .head-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .snow-toggle-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .snow-toggle-btn:hover { background: var(--bg-hover); }
+    .snow-toggle-btn.active {
+      background: rgba(107, 182, 255, 0.16);
+      border-color: rgba(107, 182, 255, 0.45);
+    }
+
     .nick-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 11px;
+      padding: 7px 12px;
       border-radius: 99px;
-      background: var(--bg-panel);
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 600;
-      max-width: 190px;
+      max-width: 175px;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .nick-pill:hover { background: var(--bg-hover); }
+    .nick-pill:hover { background: var(--bg-hover); border-color: var(--border-bright); }
     .nick-pill span {
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
+    .lobby-sub {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-top: -6px;
+    }
+
     .invite-box {
       display: none;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
       padding: 16px;
-      border-radius: 12px;
-      background: rgba(88, 101, 242, 0.14);
-      border: 1px solid rgba(88, 101, 242, 0.5);
+      border-radius: 15px;
+      background: linear-gradient(145deg, rgba(34, 181, 115, 0.16), rgba(245, 196, 81, 0.1));
+      border: 1px solid rgba(245, 196, 81, 0.42);
       text-align: center;
     }
     .invite-box.show { display: flex; }
     .invite-code {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 18px;
-      font-weight: 700;
-      color: #c5cbff;
+      font-size: 19px;
+      font-weight: 800;
+      color: #ffe399;
+      letter-spacing: 0.5px;
     }
 
     .btn-primary {
       width: 100%;
-      padding: 12px 16px;
-      border-radius: 11px;
-      background: var(--accent);
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e04254 0%, #b82438 100%);
       color: #fff;
       font-weight: 700;
       font-size: 14.5px;
@@ -143,10 +262,22 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: background 0.15s, transform 0.05s;
+      box-shadow: 0 8px 22px rgba(217, 56, 74, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transition: transform 0.08s, filter 0.15s, box-shadow 0.15s;
     }
-    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 26px rgba(217, 56, 74, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
     .btn-primary:active:not(:disabled) { transform: translateY(1px); }
+
+    .btn-festive-green {
+      background: linear-gradient(135deg, #27c47d 0%, #198d59 100%);
+      box-shadow: 0 8px 22px rgba(34, 181, 115, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-festive-green:hover:not(:disabled) {
+      box-shadow: 0 10px 26px rgba(34, 181, 115, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
 
     .divider {
       display: flex;
@@ -159,7 +290,7 @@
       content: "";
       flex: 1;
       height: 1px;
-      background: var(--border);
+      background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
     }
 
     .join-row {
@@ -171,22 +302,30 @@
       min-width: 0;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px 12px;
+      border-radius: 12px;
+      padding: 11px 13px;
       font-size: 14px;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
-    .text-input:focus { border-color: var(--accent); }
+    .text-input:focus {
+      border-color: rgba(245, 196, 81, 0.65);
+      box-shadow: 0 0 0 3px rgba(245, 196, 81, 0.12);
+    }
     .btn-secondary {
-      padding: 0 16px;
-      border-radius: 10px;
-      background: var(--bg-panel);
+      padding: 0 17px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       font-weight: 600;
       font-size: 14px;
       white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .btn-secondary:hover:not(:disabled) { background: var(--bg-hover); }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: var(--border-bright);
+    }
 
     .recent-block {
       display: none;
@@ -198,7 +337,7 @@
       font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--text-muted);
     }
     .recent-list {
@@ -210,13 +349,17 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: var(--bg-panel);
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.05);
       border: 1px solid var(--border);
       font-size: 13px;
+      transition: background 0.15s, border-color 0.15s;
     }
-    .recent-chip:hover { background: var(--bg-hover); }
+    .recent-chip:hover {
+      background: var(--bg-hover);
+      border-color: rgba(245, 196, 81, 0.4);
+    }
     .recent-del {
       color: var(--text-muted);
       font-size: 12px;
@@ -235,23 +378,24 @@
       justify-content: center;
     }
     .lobby-foot kbd {
-      background: var(--bg-hover);
+      background: rgba(255, 255, 255, 0.07);
       border: 1px solid var(--border);
-      padding: 1px 5px;
-      border-radius: 4px;
+      padding: 1px 6px;
+      border-radius: 5px;
       font-size: 11px;
-      color: var(--text);
+      color: #ffe399;
     }
 
     /* ===================================================================== */
     /* ROOM VIEW                                                             */
     /* ===================================================================== */
     .room-app {
+      position: relative;
+      z-index: 10;
       display: grid;
-      grid-template-columns: 1fr 320px;
+      grid-template-columns: 1fr 330px;
       height: 100dvh;
       width: 100vw;
-      position: relative;
     }
     .room-app.hidden { display: none; }
     .room-app.chat-collapsed { grid-template-columns: 1fr; }
@@ -262,14 +406,16 @@
       flex-direction: column;
       min-width: 0;
       min-height: 0;
-      background: var(--bg-dark);
+      background: transparent;
     }
 
     .topbar {
-      height: 58px;
-      padding: 0 16px;
+      height: 62px;
+      padding: 6px 16px 0;
       border-bottom: 1px solid var(--border);
-      background: var(--bg-sidebar);
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       display: flex;
       align-items: center;
       gap: 10px;
@@ -278,17 +424,18 @@
     .room-title-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       min-width: 0;
     }
     .room-code-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-weight: 700;
       font-size: 14px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      padding: 5px 10px;
-      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(245, 196, 81, 0.32);
+      color: #ffe7a8;
+      padding: 6px 11px;
+      border-radius: 10px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -296,6 +443,9 @@
     .peer-count-pill {
       font-size: 12px;
       color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 4px 9px;
+      border-radius: 99px;
       white-space: nowrap;
     }
 
@@ -303,34 +453,43 @@
       margin-left: auto;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .pill-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      background: var(--bg-panel);
+      padding: 7px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 500;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s;
       white-space: nowrap;
     }
-    .pill-btn:hover { background: var(--bg-hover); }
-    .pill-btn.accent { background: rgba(88, 101, 242, 0.22); border-color: rgba(88, 101, 242, 0.5); color: #c5cbff; }
-    .pill-btn.danger { background: rgba(237, 66, 69, 0.15); border-color: rgba(237, 66, 69, 0.4); color: #ff7a7c; }
+    .pill-btn:hover { background: var(--bg-hover); border-color: var(--border-bright); }
+    .pill-btn.gold {
+      background: rgba(245, 196, 81, 0.16);
+      border-color: rgba(245, 196, 81, 0.45);
+      color: #ffe399;
+    }
+    .pill-btn.gold:hover { background: rgba(245, 196, 81, 0.25); }
+    .pill-btn.danger {
+      background: rgba(239, 71, 85, 0.15);
+      border-color: rgba(239, 71, 85, 0.4);
+      color: #ff8a93;
+    }
     .pill-btn.danger:hover { background: var(--danger); color: #fff; }
 
     .audio-unlock-bar {
       display: none;
-      margin: 10px 16px 0;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: rgba(240, 178, 50, 0.15);
-      border: 1px solid rgba(240, 178, 50, 0.5);
-      color: #ffd882;
+      margin: 12px 18px 0;
+      padding: 11px 15px;
+      border-radius: 12px;
+      background: rgba(245, 196, 81, 0.16);
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      color: #ffe399;
       font-size: 13px;
       font-weight: 600;
       align-items: center;
@@ -343,7 +502,7 @@
     .stage-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 18px;
+      padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 18px;
@@ -359,15 +518,16 @@
     .screen-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 12px;
+      gap: 14px;
     }
     .screen-tile {
       position: relative;
-      background: #000;
+      background: #050912;
       border-radius: var(--radius);
       overflow: hidden;
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-bright);
       aspect-ratio: 16 / 9;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
     }
     .screen-tile video {
       width: 100%;
@@ -386,80 +546,96 @@
       pointer-events: none;
     }
     .screen-label {
-      background: rgba(0, 0, 0, 0.74);
-      padding: 4px 10px;
-      border-radius: 6px;
+      background: rgba(7, 13, 25, 0.78);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
       font-size: 12px;
       font-weight: 600;
     }
     .screen-fs-btn {
       pointer-events: auto;
-      background: rgba(0, 0, 0, 0.74);
-      padding: 5px 9px;
-      border-radius: 6px;
+      background: rgba(7, 13, 25, 0.78);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
       font-size: 12px;
+      transition: background 0.15s;
     }
-    .screen-fs-btn:hover { background: var(--accent); }
+    .screen-fs-btn:hover { background: var(--crimson); border-color: var(--crimson); }
 
     /* Peers Grid */
     .peers-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
     }
     .peer-card {
-      background: var(--bg-panel);
-      border: 2px solid var(--border);
-      border-radius: var(--radius);
-      padding: 14px;
+      background: var(--bg-card);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 15px 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      transition: border-color 0.14s, box-shadow 0.14s, opacity 0.15s;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.16s, box-shadow 0.16s, transform 0.16s;
     }
     .peer-card.speaking {
-      border-color: var(--green);
-      box-shadow: 0 0 18px rgba(35, 165, 90, 0.28);
+      border-color: var(--pine);
+      box-shadow:
+        0 0 0 2px rgba(34, 181, 115, 0.24),
+        0 0 26px rgba(34, 181, 115, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
     }
     .peer-card.is-away {
-      border-color: rgba(240, 178, 50, 0.55);
-      background: linear-gradient(180deg, rgba(240, 178, 50, 0.07), var(--bg-panel) 55%);
+      border-color: rgba(245, 196, 81, 0.5);
+      background: linear-gradient(180deg, rgba(245, 196, 81, 0.11), var(--bg-card) 58%);
     }
     .peer-card.is-away .peer-avatar {
       opacity: 0.65;
     }
 
-    /* Media slot inside Peer Card (Avatar OR Webcam) */
     .peer-media {
       width: 100%;
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      min-height: 76px;
+      min-height: 78px;
     }
     .peer-avatar {
-      width: 68px;
-      height: 68px;
+      width: 72px;
+      height: 72px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
-      font-weight: 700;
+      font-weight: 800;
       color: #fff;
-      transition: opacity 0.15s;
+      border: 2.5px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.15s, transform 0.15s;
     }
+    .peer-card.speaking .peer-avatar {
+      transform: scale(1.04);
+      border-color: rgba(63, 224, 155, 0.75);
+    }
+
     .peer-cam-wrap {
       display: none;
       width: 100%;
       aspect-ratio: 16 / 10;
-      background: #07090f;
-      border-radius: 9px;
+      background: #060b14;
+      border-radius: 12px;
       overflow: hidden;
       position: relative;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid var(--border);
     }
     .peer-card.has-cam .peer-avatar { display: none; }
     .peer-card.has-cam .peer-cam-wrap { display: block; }
@@ -469,24 +645,22 @@
       object-fit: cover;
       display: block;
     }
-    .peer-cam-wrap video.mirrored {
-      transform: scaleX(-1);
-    }
+    .peer-cam-wrap video.mirrored { transform: scaleX(-1); }
     .cam-fs-btn {
       position: absolute;
       right: 7px;
       bottom: 7px;
-      background: rgba(0, 0, 0, 0.68);
-      padding: 4px 7px;
-      border-radius: 6px;
+      background: rgba(7, 13, 25, 0.72);
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      border-radius: 7px;
       font-size: 12px;
       color: #fff;
-      opacity: 0.85;
     }
-    .cam-fs-btn:hover { opacity: 1; background: var(--accent); }
+    .cam-fs-btn:hover { background: var(--crimson); border-color: var(--crimson); }
 
     .peer-name {
-      font-weight: 600;
+      font-weight: 700;
       font-size: 15px;
       max-width: 100%;
       white-space: nowrap;
@@ -494,15 +668,14 @@
       text-overflow: ellipsis;
     }
 
-    /* Away Banner inside Peer Card */
     .peer-away-box {
       display: none;
       width: 100%;
-      padding: 7px 10px;
-      border-radius: 8px;
-      background: rgba(240, 178, 50, 0.14);
-      border: 1px solid rgba(240, 178, 50, 0.35);
-      color: #ffe099;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(245, 196, 81, 0.14);
+      border: 1px solid rgba(245, 196, 81, 0.36);
+      color: #ffe6a8;
       font-size: 12px;
       line-height: 1.35;
       text-align: center;
@@ -511,7 +684,7 @@
     .peer-card.is-away .peer-away-box { display: block; }
     .peer-away-head {
       font-weight: 700;
-      color: #ffd166;
+      color: #ffd56b;
       margin-bottom: 2px;
     }
 
@@ -525,18 +698,18 @@
     }
     .badge {
       font-size: 11px;
-      padding: 2px 8px;
+      padding: 3px 9px;
       border-radius: 99px;
-      background: var(--bg-hover);
+      background: rgba(255, 255, 255, 0.07);
       color: var(--text-muted);
     }
-    .badge.muted { background: rgba(237, 66, 69, 0.18); color: #ff8a8c; }
-    .badge.live { background: rgba(88, 101, 242, 0.25); color: #a8b1ff; }
-    .badge.cam { background: rgba(35, 165, 90, 0.2); color: #7bf0a8; }
-    .badge.conn { background: rgba(240, 178, 50, 0.16); color: #ffd882; }
+    .badge.muted { background: rgba(239, 71, 85, 0.2); color: #ff949c; }
+    .badge.live { background: rgba(107, 182, 255, 0.22); color: #b5ddff; }
+    .badge.cam { background: rgba(34, 181, 115, 0.2); color: #7ff0ba; }
+    .badge.conn { background: rgba(245, 196, 81, 0.18); color: #ffe18f; }
     .badge.retry {
-      background: rgba(237, 66, 69, 0.24);
-      color: #ffb3b4;
+      background: rgba(239, 71, 85, 0.25);
+      color: #ffb8bd;
       cursor: pointer;
     }
     .badge.retry:hover { background: var(--danger); color: #fff; }
@@ -545,7 +718,7 @@
       width: 100%;
       margin-top: auto;
       padding-top: 10px;
-      border-top: 1px solid rgba(255,255,255,0.06);
+      border-top: 1px solid rgba(180, 212, 255, 0.1);
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -559,28 +732,28 @@
     }
     .vol-mute-btn {
       font-size: 13px;
-      padding: 2px 5px;
-      border-radius: 6px;
-      background: var(--bg-hover);
+      padding: 2px 6px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07);
     }
     .vol-mute-btn.local-muted {
-      background: rgba(237, 66, 69, 0.22);
-      color: #ff8a8c;
+      background: rgba(239, 71, 85, 0.24);
+      color: #ff949c;
     }
     .vol-slider {
       width: 100%;
-      accent-color: var(--accent);
+      accent-color: var(--gold);
       cursor: pointer;
     }
 
-    /* Voice Controls Bar */
+    /* Voice Controls Dock */
     .mobile-ptt {
       display: none;
       margin: 0 16px 10px;
       padding: 15px;
-      border-radius: 12px;
-      background: var(--bg-panel);
-      border: 2px solid var(--accent);
+      border-radius: 14px;
+      background: var(--bg-card);
+      border: 2px solid var(--gold);
       text-align: center;
       font-weight: 700;
       user-select: none;
@@ -589,59 +762,72 @@
     }
     .mobile-ptt.visible { display: block; }
     .mobile-ptt.talking {
-      background: var(--green);
-      border-color: var(--green);
+      background: var(--pine);
+      border-color: var(--pine);
       color: #fff;
+      box-shadow: 0 0 24px rgba(34, 181, 115, 0.45);
     }
 
+    .controls-wrap {
+      padding: 10px 14px 14px;
+      display: flex;
+      justify-content: center;
+      flex-shrink: 0;
+    }
     .controls-bar {
-      padding: 11px 14px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-sidebar);
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 8px;
-      flex-shrink: 0;
+      gap: 7px;
     }
     .ctrl-btn {
       padding: 9px 13px;
-      border-radius: 10px;
-      background: var(--bg-panel);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
       border: 1px solid var(--border);
       font-size: 13px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.15s, border-color 0.15s;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
     }
-    .ctrl-btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .ctrl-btn:hover:not(:disabled) { background: var(--bg-hover); border-color: var(--border-bright); }
+    .ctrl-btn:active:not(:disabled) { transform: translateY(1px); }
     .ctrl-btn.active-danger {
-      background: rgba(237, 66, 69, 0.2);
-      border-color: var(--danger);
-      color: #ff8a8c;
+      background: rgba(239, 71, 85, 0.22);
+      border-color: rgba(239, 71, 85, 0.65);
+      color: #ff99a2;
     }
     .ctrl-btn.active-good {
-      background: rgba(35, 165, 90, 0.22);
-      border-color: var(--green);
-      color: #7bf0a8;
+      background: rgba(34, 181, 115, 0.24);
+      border-color: rgba(34, 181, 115, 0.7);
+      color: #82f5bf;
     }
-    .ctrl-btn.active-accent {
-      background: rgba(88, 101, 242, 0.25);
-      border-color: var(--accent);
-      color: #c5cbff;
+    .ctrl-btn.active-ice {
+      background: rgba(107, 182, 255, 0.22);
+      border-color: rgba(107, 182, 255, 0.65);
+      color: #c2e3ff;
     }
     .ctrl-btn.active-warn {
-      background: rgba(240, 178, 50, 0.22);
-      border-color: var(--warn);
-      color: #ffe099;
+      background: rgba(245, 196, 81, 0.22);
+      border-color: rgba(245, 196, 81, 0.7);
+      color: #ffe59e;
     }
 
     /* Text Chat Panel */
     .chat-panel {
-      background: var(--bg-sidebar);
+      background: var(--bg-glass-strong);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-left: 1px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -649,8 +835,8 @@
       z-index: 25;
     }
     .chat-header {
-      height: 58px;
-      padding: 0 14px;
+      height: 62px;
+      padding: 6px 14px 0;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -662,8 +848,9 @@
     .icon-mini-btn {
       width: 30px;
       height: 30px;
-      border-radius: 8px;
-      background: var(--bg-panel);
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -674,7 +861,7 @@
     .chat-messages {
       flex: 1;
       overflow-y: auto;
-      padding: 12px 14px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -686,9 +873,10 @@
       font-size: 13px;
     }
     .chat-msg {
-      background: var(--bg-panel);
-      padding: 8px 11px;
-      border-radius: 10px;
+      background: rgba(25, 40, 68, 0.72);
+      border: 1px solid rgba(180, 212, 255, 0.1);
+      padding: 9px 12px;
+      border-radius: 12px;
       word-break: break-word;
     }
     .chat-msg-head {
@@ -698,11 +886,11 @@
       margin-bottom: 3px;
       font-size: 12px;
     }
-    .chat-msg-nick { font-weight: 700; color: #b9c1ff; }
+    .chat-msg-nick { font-weight: 700; color: #ffe399; }
     .chat-msg-time { color: var(--text-muted); font-size: 11px; }
     .chat-msg-text { font-size: 13.5px; line-height: 1.45; white-space: pre-wrap; }
     .chat-form {
-      padding: 10px;
+      padding: 10px 12px 12px;
       border-top: 1px solid var(--border);
       display: flex;
       gap: 8px;
@@ -711,28 +899,29 @@
       flex: 1;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 11px;
+      border-radius: 11px;
+      padding: 9px 12px;
       font-size: 13.5px;
       outline: none;
     }
-    .chat-input:focus { border-color: var(--accent); }
+    .chat-input:focus { border-color: rgba(245, 196, 81, 0.6); }
     .chat-send {
       padding: 0 14px;
-      border-radius: 9px;
-      background: var(--accent);
+      border-radius: 11px;
+      background: linear-gradient(135deg, #e04254, #b82438);
       color: #fff;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 13px;
     }
-    .chat-send:hover:not(:disabled) { background: var(--accent-hover); }
+    .chat-send:hover:not(:disabled) { filter: brightness(1.1); }
 
     .badge-dot {
       display: none;
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background: var(--danger);
+      background: var(--crimson);
+      box-shadow: 0 0 8px var(--crimson);
     }
     .badge-dot.show { display: inline-block; }
 
@@ -740,8 +929,9 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 7, 12, 0.78);
-      backdrop-filter: blur(5px);
+      background: rgba(4, 9, 18, 0.76);
+      backdrop-filter: blur(7px);
+      -webkit-backdrop-filter: blur(7px);
       display: none;
       align-items: center;
       justify-content: center;
@@ -752,13 +942,15 @@
     .modal-card {
       width: 100%;
       max-width: 420px;
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      background: rgba(16, 27, 48, 0.94);
+      border: 1px solid var(--border-bright);
+      border-top: 1px solid rgba(245, 196, 81, 0.35);
+      border-radius: 20px;
       padding: 22px;
       display: flex;
       flex-direction: column;
       gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
     }
     .modal-head {
       display: flex;
@@ -780,26 +972,27 @@
     }
     .select-input {
       width: 100%;
-      padding: 10px 11px;
-      border-radius: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       font-size: 13.5px;
       outline: none;
     }
-    .select-input:focus { border-color: var(--accent); }
+    .select-input:focus { border-color: rgba(245, 196, 81, 0.65); }
     .toggle-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       font-size: 13px;
       cursor: pointer;
     }
+    .toggle-row input { accent-color: var(--gold); width: 16px; height: 16px; }
 
     .away-presets {
       display: flex;
@@ -808,7 +1001,7 @@
     }
     .preset-chip {
       padding: 7px 11px;
-      border-radius: 9px;
+      border-radius: 10px;
       background: var(--bg-input);
       border: 1px solid var(--border);
       font-size: 13px;
@@ -816,13 +1009,13 @@
     }
     .preset-chip:hover {
       background: var(--bg-hover);
-      border-color: var(--warn);
+      border-color: var(--gold);
     }
 
     /* Toasts */
     .toast-container {
       position: fixed;
-      top: 16px;
+      top: 22px;
       left: 50%;
       transform: translateX(-50%);
       display: flex;
@@ -832,13 +1025,14 @@
       pointer-events: none;
     }
     .toast {
-      background: #232838;
-      border: 1px solid var(--border);
+      background: rgba(16, 27, 48, 0.92);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 196, 81, 0.35);
       color: var(--text);
-      padding: 9px 16px;
-      border-radius: 10px;
+      padding: 10px 17px;
+      border-radius: 12px;
       font-size: 13px;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
       text-align: center;
       max-width: 90vw;
     }
@@ -858,26 +1052,32 @@
       }
       .chat-panel.mobile-open {
         transform: translateX(0);
-        box-shadow: 0 0 40px rgba(0,0,0,0.75);
+        box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
       }
       .hide-xs { display: none; }
       .lobby-foot { display: none; }
     }
     @media (max-width: 560px) {
+      .controls-wrap { padding: 8px 10px 10px; }
+      .controls-bar { padding: 7px; border-radius: 14px; }
       .ctrl-btn { padding: 8px 10px; font-size: 12.5px; }
     }
   </style>
 </head>
 <body>
+  <!-- Падающий снег и новогодняя гирлянда -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <div class="garland" id="garland" aria-hidden="true"></div>
+
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Модалка никнейма -->
   <div class="modal-backdrop" id="nickModal">
     <div class="modal-card">
-      <h2>Как вас подписать?</h2>
+      <h2>🎄 Как вас подписать?</h2>
       <p>Введите никнейм — без регистрации и паролей. Он сохранится в браузере.</p>
       <input class="text-input" id="nickInput" type="text" maxlength="24" placeholder="Например: Валера" autocomplete="off" />
-      <button class="btn-primary" id="nickSaveBtn">Сохранить</button>
+      <button class="btn-primary" id="nickSaveBtn">Продолжить</button>
     </div>
   </div>
 
@@ -885,7 +1085,7 @@
   <div class="modal-backdrop" id="devicesModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Устройства и звук</h2>
+        <h2>⚙ Устройства и атмосфера</h2>
         <button class="icon-mini-btn" id="closeDevicesBtn">✕</button>
       </div>
       <div class="field-group">
@@ -901,10 +1101,14 @@
         <select class="select-input" id="speakerSelect"></select>
       </div>
       <label class="toggle-row">
-        <span>Звуки входа, выхода и мьюта</span>
+        <span>🔔 Новогодние звуки входа и мьюта</span>
         <input type="checkbox" id="sfxToggle" />
       </label>
-      <button class="btn-primary" id="doneDevicesBtn">Готово</button>
+      <label class="toggle-row">
+        <span>❄️ Снег и гирлянда</span>
+        <input type="checkbox" id="snowToggle" />
+      </label>
+      <button class="btn-primary btn-festive-green" id="doneDevicesBtn">Готово</button>
     </div>
   </div>
 
@@ -912,17 +1116,17 @@
   <div class="modal-backdrop" id="awayModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Куда вы отходите?</h2>
+        <h2>☕ Куда вы отходите?</h2>
         <button class="icon-mini-btn" id="closeAwayBtn">✕</button>
       </div>
       <p>Другие участники увидят этот статус на вашей карточке.</p>
       <div class="away-presets" id="awayPresets">
-        <button type="button" class="preset-chip" data-reason="На кухню / поесть">🍔 На кухню / поесть</button>
+        <button type="button" class="preset-chip" data-reason="За мандаринами / поесть">🍊 За мандаринами / поесть</button>
+        <button type="button" class="preset-chip" data-reason="За чаем / какао">☕ За чаем / какао</button>
         <button type="button" class="preset-chip" data-reason="В туалет">🚻 В туалет</button>
         <button type="button" class="preset-chip" data-reason="Ответить на звонок">📞 Звонок</button>
         <button type="button" class="preset-chip" data-reason="По делам">🚶 По делам</button>
-        <button type="button" class="preset-chip" data-reason="За чаем / кофе">☕ За чаем</button>
-        <button type="button" class="preset-chip" data-reason="Скоро вернусь">⏳ Скоро вернусь</button>
+        <button type="button" class="preset-chip" data-reason="Скоро вернусь">🎇 Скоро вернусь</button>
       </div>
       <form id="awayForm" style="display:flex; flex-direction:column; gap:12px;">
         <input class="text-input" id="awayReasonInput" type="text" maxlength="60" placeholder="Или напишите свой вариант (например: на 5 минут)..." autocomplete="off" />
@@ -930,7 +1134,9 @@
           <span>Выключить микрофон, пока отошёл</span>
           <input type="checkbox" id="awayAutoMuteToggle" checked />
         </label>
-        <button class="btn-primary" type="submit" style="background:#c98a12;">☕ Поставить статус «Отошёл»</button>
+        <button class="btn-primary" type="submit" style="background:linear-gradient(135deg,#e0a324,#b87b0f); box-shadow:0 8px 20px rgba(224,163,36,0.3);">
+          ☕ Поставить статус «Отошёл»
+        </button>
       </form>
     </div>
   </div>
@@ -939,19 +1145,27 @@
   <section class="lobby" id="lobbyView">
     <div class="lobby-card">
       <div class="lobby-head">
-        <div class="brand"><span class="brand-dot"></span>Говорилка</div>
-        <button class="nick-pill" id="lobbyNickBtn" title="Сменить ник">
-          <span id="lobbyNickText">Гость</span> ✎
-        </button>
+        <div class="brand">
+          <span>🎄</span>
+          <span class="brand-title">Говорилка</span>
+        </div>
+        <div class="head-right">
+          <button class="snow-toggle-btn" id="lobbySnowBtn" title="Вкл/выкл снег и гирлянду">❄️</button>
+          <button class="nick-pill" id="lobbyNickBtn" title="Сменить ник">
+            <span id="lobbyNickText">Гость</span> ✎
+          </button>
+        </div>
       </div>
+
+      <p class="lobby-sub">Уютные приватные комнаты для друзей — голос, веб-камеры, демонстрация экрана и чат прямо в браузере.</p>
 
       <div class="invite-box" id="inviteBox">
-        <div style="font-size:13px; color:var(--text-muted);">Вас пригласили в приватную комнату</div>
+        <div style="font-size:13px; color:#d8e6ff;">🎁 Вас пригласили в приватную комнату</div>
         <div class="invite-code" id="inviteCodeText"></div>
-        <button class="btn-primary" id="inviteJoinBtn">🎙 Войти в комнату</button>
+        <button class="btn-primary btn-festive-green" id="inviteJoinBtn">🎙 Войти в комнату</button>
       </div>
 
-      <button class="btn-primary" id="createRoomBtn">+ Создать приватную комнату</button>
+      <button class="btn-primary" id="createRoomBtn">✨ Создать приватную комнату</button>
 
       <div class="divider">или войти по коду / ссылке</div>
 
@@ -981,11 +1195,12 @@
     <main class="main">
       <header class="topbar">
         <div class="room-title-wrap">
-          <div class="room-code-pill" id="roomCodeLabel">🔒 ---</div>
+          <div class="room-code-pill" id="roomCodeLabel">🎄 ---</div>
           <span class="peer-count-pill" id="peerCountLabel">1 чел.</span>
         </div>
         <div class="topbar-actions">
-          <button class="pill-btn accent" id="copyLinkBtn">🔗 <span class="hide-xs">Ссылка</span></button>
+          <button class="pill-btn gold" id="copyLinkBtn">🔗 <span class="hide-xs">Ссылка</span></button>
+          <button class="pill-btn" id="roomSnowBtn" title="Вкл/выкл снег и гирлянду">❄️</button>
           <button class="pill-btn" id="openDevicesBtn" title="Микрофон, камера, наушники">⚙ <span class="hide-xs">Устройства</span></button>
           <button class="pill-btn" id="toggleChatBtn">
             💬 <span class="hide-xs">Чат</span> <span class="badge-dot" id="chatBadge"></span>
@@ -1010,26 +1225,28 @@
 
       <div class="mobile-ptt" id="mobilePttBtn">🎙 Удерживайте, чтобы говорить</div>
 
-      <footer class="controls-bar">
-        <button class="ctrl-btn" id="btnMute">🎙 Микрофон</button>
-        <button class="ctrl-btn" id="btnDeafen">🎧 Звук</button>
-        <button class="ctrl-btn" id="btnCam">📷 Камера</button>
-        <button class="ctrl-btn" id="btnScreen">🖥 Экран</button>
-        <button class="ctrl-btn" id="btnAway">☕ Отошёл</button>
-        <button class="ctrl-btn" id="btnPttMode">📻 Рация: Выкл</button>
-        <button class="ctrl-btn" id="btnPttBind" title="Назначить клавишу Push-to-Talk">
-          ⌨ <span id="pttKeyLabel">Space</span>
-        </button>
-      </footer>
+      <div class="controls-wrap">
+        <footer class="controls-bar">
+          <button class="ctrl-btn" id="btnMute">🎙 Микрофон</button>
+          <button class="ctrl-btn" id="btnDeafen">🎧 Звук</button>
+          <button class="ctrl-btn" id="btnCam">📷 Камера</button>
+          <button class="ctrl-btn" id="btnScreen">🖥 Экран</button>
+          <button class="ctrl-btn" id="btnAway">☕ Отошёл</button>
+          <button class="ctrl-btn" id="btnPttMode">📻 Рация: Выкл</button>
+          <button class="ctrl-btn" id="btnPttBind" title="Назначить клавишу Push-to-Talk">
+            ⌨ <span id="pttKeyLabel">Space</span>
+          </button>
+        </footer>
+      </div>
     </main>
 
     <aside class="chat-panel" id="chatPanel">
       <div class="chat-header">
-        <span>Чат комнаты</span>
+        <span>💬 Чат комнаты</span>
         <button class="icon-mini-btn" id="closeChatBtn" title="Скрыть чат">✕</button>
       </div>
       <div class="chat-messages" id="chatMessages">
-        <div class="chat-empty" id="chatEmpty">Сообщений пока нет</div>
+        <div class="chat-empty" id="chatEmpty">❄️ Сообщений пока нет</div>
       </div>
       <form class="chat-form" id="chatForm">
         <input class="chat-input" id="chatInput" type="text" maxlength="1000" placeholder="Написать сообщение..." autocomplete="off" />
@@ -1066,9 +1283,6 @@
     // =========================================================================
     // 2. STUN / TURN (слот под бесплатный TURN для мобильного интернета 4G/5G)
     // =========================================================================
-    // Если с мобильного интернета не слышно друг друга:
-    // возьмите бесплатный ключ (20 ГБ/мес) на https://www.metered.ca/tools/openrelay/
-    // и вставьте ссылку вида: "https://ВАШЕ_ИМЯ.metered.live/api/v1/turn/credentials?apiKey=ВАШ_КЛЮЧ"
     const METERED_TURN_API_URL = "";
 
     let ICE_SERVERS = [
@@ -1086,6 +1300,7 @@
     let selectedCamId = localStorage.getItem("vc_cam_id") || "";
     let selectedSpeakerId = localStorage.getItem("vc_spk_id") || "";
     let sfxEnabled = localStorage.getItem("vc_sfx") !== "0";
+    let snowEnabled = localStorage.getItem("vc_snow") !== "0";
 
     let db = null;
     let currentRoomId = null;
@@ -1117,9 +1332,13 @@
 
     const $ = (id) => document.getElementById(id);
     const ui = {
+      snowCanvas: $("snowCanvas"),
+      garland: $("garland"),
       lobbyView: $("lobbyView"),
       roomView: $("roomView"),
       lobbyNickText: $("lobbyNickText"),
+      lobbySnowBtn: $("lobbySnowBtn"),
+      roomSnowBtn: $("roomSnowBtn"),
       inviteBox: $("inviteBox"),
       inviteCodeText: $("inviteCodeText"),
       inviteJoinBtn: $("inviteJoinBtn"),
@@ -1157,6 +1376,7 @@
       speakerGroup: $("speakerGroup"),
       speakerSelect: $("speakerSelect"),
       sfxToggle: $("sfxToggle"),
+      snowToggle: $("snowToggle"),
       awayModal: $("awayModal"),
       awayPresets: $("awayPresets"),
       awayForm: $("awayForm"),
@@ -1165,6 +1385,100 @@
       audioSink: $("audioSink"),
       toastContainer: $("toastContainer")
     };
+
+    // =========================================================================
+    // НОВОГОДНЯЯ ГИРЛЯНДА И ЛЁГКИЙ СНЕГОПАД
+    // =========================================================================
+    function buildGarland() {
+      const colors = ["gold", "red", "mint", "ice"];
+      const count = Math.max(10, Math.min(28, Math.floor(window.innerWidth / 58)));
+      ui.garland.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("span");
+        b.className = "bulb " + colors[i % colors.length];
+        ui.garland.appendChild(b);
+      }
+    }
+
+    const snowCtx = ui.snowCanvas.getContext("2d");
+    let flakes = [];
+    let snowAnimId = null;
+
+    function resizeSnow() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ui.snowCanvas.width = w;
+      ui.snowCanvas.height = h;
+      const target = Math.min(75, Math.max(28, Math.floor(w / 22)));
+      if (flakes.length !== target) {
+        flakes = Array.from({ length: target }, () => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: 1 + Math.random() * 2.4,
+          vy: 0.35 + Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.35,
+          drift: Math.random() * Math.PI * 2,
+          alpha: 0.22 + Math.random() * 0.55
+        }));
+      }
+    }
+
+    function tickSnow() {
+      snowAnimId = null;
+      if (!snowEnabled || document.hidden) return;
+      const w = ui.snowCanvas.width;
+      const h = ui.snowCanvas.height;
+      snowCtx.clearRect(0, 0, w, h);
+
+      for (const f of flakes) {
+        f.drift += 0.012;
+        f.y += f.vy;
+        f.x += f.vx + Math.sin(f.drift) * 0.25;
+
+        if (f.y > h + 6) {
+          f.y = -6;
+          f.x = Math.random() * w;
+        }
+        if (f.x > w + 6) f.x = -6;
+        else if (f.x < -6) f.x = w + 6;
+
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(225, 240, 255, ${f.alpha})`;
+        snowCtx.fill();
+      }
+      snowAnimId = requestAnimationFrame(tickSnow);
+    }
+
+    function applySnowState() {
+      document.body.classList.toggle("snow-off", !snowEnabled);
+      ui.snowToggle.checked = snowEnabled;
+      ui.lobbySnowBtn.classList.toggle("active", snowEnabled);
+      ui.roomSnowBtn.classList.toggle("gold", snowEnabled);
+      if (snowEnabled && !document.hidden && !snowAnimId) {
+        resizeSnow();
+        tickSnow();
+      } else if (!snowEnabled && snowAnimId) {
+        cancelAnimationFrame(snowAnimId);
+        snowAnimId = null;
+        snowCtx.clearRect(0, 0, ui.snowCanvas.width, ui.snowCanvas.height);
+      }
+    }
+
+    function toggleSnow() {
+      snowEnabled = !snowEnabled;
+      localStorage.setItem("vc_snow", snowEnabled ? "1" : "0");
+      applySnowState();
+      toast(snowEnabled ? "❄️ Новогодний декор включён" : "Снег и гирлянда выключены");
+    }
+
+    window.addEventListener("resize", () => {
+      buildGarland();
+      resizeSnow();
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && snowEnabled && !snowAnimId) tickSnow();
+    });
 
     // =========================================================================
     // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ И ЗВУКОВЫЕ ЭФФЕКТЫ
@@ -1178,7 +1492,14 @@
     }
 
     function colorFromString(str) {
-      const palette = ["#5865f2", "#eb459e", "#23a55a", "#f0b232", "#00a8fc", "#e67e22", "#9b59b6"];
+      const palette = [
+        "linear-gradient(135deg, #d9384a, #9e1f32)",
+        "linear-gradient(135deg, #22b573, #137a4c)",
+        "linear-gradient(135deg, #3b82f6, #1d4ed8)",
+        "linear-gradient(135deg, #e09f24, #b06f0b)",
+        "linear-gradient(135deg, #a855f7, #6d28d9)",
+        "linear-gradient(135deg, #14b8a6, #0f766e)"
+      ];
       let hash = 0;
       for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
       return palette[Math.abs(hash) % palette.length];
@@ -1251,7 +1572,7 @@
         chip.className = "recent-chip";
 
         const openBtn = document.createElement("button");
-        openBtn.textContent = "🔒 " + code;
+        openBtn.textContent = "🎄 " + code;
         openBtn.onclick = () => joinRoom(code);
 
         const delBtn = document.createElement("button");
@@ -1289,45 +1610,34 @@
       ui.audioUnlockBar.classList.toggle("show", needUnlock);
     }
 
+    // Мягкие зимние колокольчики через Web Audio API
+    function playChimeNote(freq, start, dur, vol = 0.05) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, start);
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(vol, start + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.01);
+    }
+
     function playTone(type) {
       if (!sfxEnabled || !audioCtx || audioCtx.state !== "running") return;
       try {
         const now = audioCtx.currentTime;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = "sine";
-        gain.gain.setValueAtTime(0.0001, now);
-
         if (type === "join") {
-          osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(740, now + 0.11);
-          gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.17);
+          playChimeNote(659.25, now, 0.16, 0.045);        // E5
+          playChimeNote(880.0, now + 0.08, 0.22, 0.045);  // A5
         } else if (type === "leave") {
-          osc.frequency.setValueAtTime(480, now);
-          osc.frequency.exponentialRampToValueAtTime(310, now + 0.12);
-          gain.gain.exponentialRampToValueAtTime(0.055, now + 0.02);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.17);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.18);
+          playChimeNote(659.25, now, 0.14, 0.04);
+          playChimeNote(493.88, now + 0.08, 0.2, 0.04);   // B4
         } else if (type === "ptt_on" || type === "unmute") {
-          osc.frequency.setValueAtTime(640, now);
-          gain.gain.exponentialRampToValueAtTime(0.035, now + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.07);
+          playChimeNote(783.99, now, 0.075, 0.032);       // G5
         } else if (type === "ptt_off" || type === "mute") {
-          osc.frequency.setValueAtTime(400, now);
-          gain.gain.exponentialRampToValueAtTime(0.03, now + 0.01);
-          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.065);
-          osc.connect(gain).connect(audioCtx.destination);
-          osc.start(now);
-          osc.stop(now + 0.07);
+          playChimeNote(523.25, now, 0.075, 0.028);       // C5
         }
       } catch (_) {}
     }
@@ -1364,6 +1674,8 @@
     // ИНИЦИАЛИЗАЦИЯ
     // =========================================================================
     async function init() {
+      buildGarland();
+      applySnowState();
       updatePttUI();
       renderRecentRooms();
       ui.sfxToggle.checked = sfxEnabled;
@@ -1499,7 +1811,6 @@
         const newTrack = newStream.getVideoTracks()[0];
         if (!newTrack) return;
 
-        // Переключаем трек прямо на существующем потоке/сендерах без лишней ренегоциации
         const oldStream = camStream;
         camStream = newStream;
         newTrack.onended = () => stopCamera();
@@ -1627,7 +1938,7 @@
 
         ui.lobbyView.classList.add("hidden");
         ui.roomView.classList.remove("hidden");
-        ui.roomCodeLabel.textContent = "🔒 " + roomId;
+        ui.roomCodeLabel.textContent = "🎄 " + roomId;
         ui.btnMute.disabled = !localStream;
 
         applyMicState(false);
@@ -1672,7 +1983,7 @@
           updatePeerCount();
           if (initialPeersLoaded) {
             playTone("join");
-            toast(`${info.nick || "Участник"} вошёл в комнату`);
+            toast(`🎄 ${info.nick || "Участник"} вошёл в комнату`);
           }
         });
 
@@ -1689,7 +2000,6 @@
           upsertPeerCard(pid, info, false);
           syncPeerVideos(pid);
 
-          // Уведомляем об изменении статуса «Отошёл»
           const nick = info.nick || "Участник";
           if (info.away && (!prevAway || prevReason !== (info.awayReason || ""))) {
             const reasonTxt = info.awayReason ? `: ${info.awayReason}` : "";
@@ -1843,7 +2153,7 @@
         micSender: null,
         camSender: null,
         screenSenders: [],
-        remoteVideos: new Map(), // Map<streamId, { stream, track }>
+        remoteVideos: new Map(),
         audioEls: [],
         audioSources: [],
         analyser,
@@ -1854,7 +2164,6 @@
       };
       peers.set(peerId, peer);
 
-      // Отправляем текущие локальные треки новому участнику
       if (localStream) {
         const micTrack = localStream.getAudioTracks()[0];
         if (micTrack) peer.micSender = pc.addTrack(micTrack, localStream);
@@ -1948,13 +2257,11 @@
       return peer;
     }
 
-    // Распределяем входящие видеопотоки участника: веб-камера -> карточка, экран -> верхняя сцена
     function syncPeerVideos(peerId) {
       const peer = peers.get(peerId);
       if (!peer) return;
       const info = peer.info || {};
 
-      // Оставляем только живые видеотреки
       const liveEntries = [];
       for (const [sid, entry] of peer.remoteVideos.entries()) {
         if (entry.track.readyState === "ended") {
@@ -1974,7 +2281,6 @@
         screenEntry = peer.remoteVideos.get(info.screenStreamId);
       }
 
-      // Фоллбэк, если msid-идентификатор отличался в редком браузере
       if (info.cam && !camEntry) {
         const candidate = liveEntries.find(([, e]) => e !== screenEntry);
         if (candidate) camEntry = candidate[1];
@@ -2106,7 +2412,6 @@
       }
       videoTrack.onended = () => stopCamera();
 
-      // Сначала обновляем метаданные (camStreamId), чтобы собеседники сразу знали, что это камера
       await updateMyFirebaseState({ cam: true, camStreamId: camStream.id });
 
       for (const peer of peers.values()) {
@@ -2141,9 +2446,7 @@
       if (!video) return;
 
       if (stream) {
-        if (video.srcObject !== stream) {
-          video.srcObject = stream;
-        }
+        if (video.srcObject !== stream) video.srcObject = stream;
         video.classList.toggle("mirrored", isLocal);
         video.play().catch(() => {});
         card.classList.add("has-cam");
@@ -2308,7 +2611,6 @@
       toast("Вы вернулись в разговор");
     }
 
-    // Обновляем счётчики времени отсутствия каждые 15 секунд
     setInterval(() => {
       if (!currentRoomId) return;
       if (isAway) {
@@ -2571,7 +2873,7 @@
       ui.pttKeyLabel.textContent = isRebindingPtt ? "Нажмите клавишу..." : label;
       ui.lobbyPttKey.textContent = label;
       ui.btnPttMode.textContent = pttEnabled ? "📻 Рация: Вкл" : "📻 Рация: Выкл";
-      ui.btnPttMode.classList.toggle("active-accent", pttEnabled);
+      ui.btnPttMode.classList.toggle("active-ice", pttEnabled);
       ui.mobilePttBtn.classList.toggle("visible", pttEnabled && Boolean(currentRoomId));
       ui.mobilePttBtn.classList.toggle("talking", pttActive);
     }
@@ -2589,7 +2891,7 @@
       ui.btnCam.classList.toggle("active-good", Boolean(camStream));
 
       ui.btnScreen.textContent = screenStream ? "🛑 Остановить экран" : "🖥 Экран";
-      ui.btnScreen.classList.toggle("active-accent", Boolean(screenStream));
+      ui.btnScreen.classList.toggle("active-ice", Boolean(screenStream));
 
       ui.btnAway.textContent = isAway ? "👋 Я вернулся" : "☕ Отошёл";
       ui.btnAway.classList.toggle("active-warn", isAway);
@@ -2664,7 +2966,7 @@
     ui.mobilePttBtn.addEventListener("pointerleave", endTouchPtt);
 
     // =========================================================================
-    // ПЛАВНЫЙ ИНДИКАТОР РЕЧИ (С ЗАДЕРЖКОЙ ЗАТУХАНИЯ)
+    // ПЛАВНЫЙ ИНДИКАТОР РЕЧИ
     // =========================================================================
     const audioBuf = new Uint8Array(128);
     function getLevel(analyser) {
@@ -2792,7 +3094,7 @@
       const url = new URL(window.location.href);
       url.searchParams.set("room", currentRoomId);
       navigator.clipboard.writeText(url.toString())
-        .then(() => toast("Ссылка скопирована — отправьте друзьям"))
+        .then(() => toast("🎁 Ссылка скопирована — отправьте друзьям"))
         .catch(() => prompt("Скопируйте ссылку:", url.toString()));
     }
 
@@ -2805,6 +3107,9 @@
     });
 
     $("lobbyNickBtn").onclick = () => openNickModal(false);
+    ui.lobbySnowBtn.onclick = toggleSnow;
+    ui.roomSnowBtn.onclick = toggleSnow;
+
     $("createRoomBtn").onclick = () => joinRoom(generateRoomCode(), true);
     $("joinForm").addEventListener("submit", (e) => {
       e.preventDefault();
@@ -2826,7 +3131,6 @@
       if (e.target === ui.devicesModal) ui.devicesModal.classList.remove("open");
     });
 
-    // Обработчики модалки «Отошёл»
     $("closeAwayBtn").onclick = () => ui.awayModal.classList.remove("open");
     ui.awayModal.addEventListener("click", (e) => {
       if (e.target === ui.awayModal) ui.awayModal.classList.remove("open");
@@ -2847,6 +3151,11 @@
     ui.sfxToggle.onchange = () => {
       sfxEnabled = ui.sfxToggle.checked;
       localStorage.setItem("vc_sfx", sfxEnabled ? "1" : "0");
+    };
+    ui.snowToggle.onchange = () => {
+      snowEnabled = ui.snowToggle.checked;
+      localStorage.setItem("vc_snow", snowEnabled ? "1" : "0");
+      applySnowState();
     };
 
     $("toggleChatBtn").onclick = () => {
