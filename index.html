@@ -1,0 +1,1884 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Говорилка — Войс-чат</title>
+  <style>
+    :root {
+      --bg-dark: #0f1117;
+      --bg-sidebar: #161922;
+      --bg-panel: #1d212d;
+      --bg-hover: #262b3b;
+      --bg-input: #12151d;
+      --border: #2a3042;
+      --text: #edf0f7;
+      --text-muted: #8f98b2;
+      --accent: #5865f2;
+      --accent-hover: #4752c4;
+      --green: #23a55a;
+      --danger: #ed4245;
+      --warn: #f0b232;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow: hidden;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    input { font: inherit; color: inherit; }
+
+    /* Layout */
+    .app {
+      display: grid;
+      grid-template-columns: 260px 1fr 310px;
+      height: 100dvh;
+      width: 100vw;
+      position: relative;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 20;
+    }
+    .brand {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+    .brand-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent);
+      margin-right: 8px;
+      box-shadow: 0 0 10px var(--accent);
+    }
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 10px;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .channel-group { margin-bottom: 6px; }
+    .channel-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+      text-align: left;
+    }
+    .channel-btn:hover { background: var(--bg-hover); color: var(--text); }
+    .channel-btn.active { background: rgba(88, 101, 242, 0.2); color: var(--text); font-weight: 600; }
+    .channel-count {
+      margin-left: auto;
+      font-size: 12px;
+      background: var(--bg-panel);
+      padding: 2px 7px;
+      border-radius: 99px;
+      color: var(--text-muted);
+    }
+    .channel-peers {
+      padding: 2px 0 6px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .sidebar-peer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      padding: 3px 6px;
+      border-radius: 6px;
+    }
+    .sidebar-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--bg-hover);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      border: 2px solid transparent;
+      flex-shrink: 0;
+    }
+    .sidebar-peer.speaking .sidebar-avatar {
+      border-color: var(--green);
+      box-shadow: 0 0 8px rgba(35, 165, 90, 0.7);
+    }
+    .sidebar-peer.speaking { color: var(--text); }
+
+    .create-private-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .create-private-btn:hover { background: var(--accent-hover); }
+
+    .hotkeys-hint {
+      margin-top: 16px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .hotkeys-hint kbd {
+      background: var(--bg-hover);
+      border: 1px solid var(--border);
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    .user-footer {
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: #12151e;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .user-meta { flex: 1; min-width: 0; }
+    .user-nick {
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .user-status { font-size: 11px; color: var(--text-muted); }
+    .user-status.connected { color: var(--green); }
+    .icon-mini-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .icon-mini-btn:hover { background: var(--bg-hover); color: var(--text); }
+
+    /* Main Stage */
+    .main {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+      background: var(--bg-dark);
+    }
+    .topbar {
+      height: 56px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .topbar-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .topbar-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .pill-btn:hover { background: var(--bg-hover); }
+    .pill-btn.danger { background: rgba(237, 66, 69, 0.15); border-color: rgba(237, 66, 69, 0.4); color: #ff7a7c; }
+    .pill-btn.danger:hover { background: var(--danger); color: #fff; }
+    .mobile-only { display: none; }
+
+    .banner {
+      margin: 12px 16px 0;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+    .banner.warn {
+      background: rgba(240, 178, 50, 0.12);
+      border: 1px solid rgba(240, 178, 50, 0.4);
+      color: #ffd882;
+    }
+    .banner.invite {
+      background: rgba(88, 101, 242, 0.15);
+      border: 1px solid rgba(88, 101, 242, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stage-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Screen Share Area */
+    .screen-stage {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .screen-stage.has-streams { display: flex; }
+    .screen-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+    .screen-tile {
+      position: relative;
+      background: #000;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16 / 9;
+    }
+    .screen-tile video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .screen-overlay {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .screen-label {
+      background: rgba(0, 0, 0, 0.72);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .screen-fs-btn {
+      pointer-events: auto;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+    }
+    .screen-fs-btn:hover { background: var(--accent); }
+
+    /* Peers Grid */
+    .empty-hint {
+      margin: auto;
+      text-align: center;
+      max-width: 380px;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .empty-hint h2 { color: var(--text); font-size: 20px; margin-bottom: 8px; }
+
+    .peers-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+    .peer-card {
+      background: var(--bg-panel);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: border-color 0.12s, box-shadow 0.12s;
+      position: relative;
+    }
+    .peer-card.speaking {
+      border-color: var(--green);
+      box-shadow: 0 0 18px rgba(35, 165, 90, 0.25);
+    }
+    .peer-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      position: relative;
+    }
+    .peer-name {
+      font-weight: 600;
+      font-size: 15px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .peer-badges {
+      display: flex;
+      gap: 6px;
+      min-height: 22px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: var(--bg-hover);
+      color: var(--text-muted);
+    }
+    .badge.muted { background: rgba(237, 66, 69, 0.18); color: #ff8a8c; }
+    .badge.live { background: rgba(88, 101, 242, 0.25); color: #a8b1ff; }
+    .badge.conn { background: rgba(240, 178, 50, 0.16); color: #ffd882; }
+
+    .vol-control {
+      width: 100%;
+      margin-top: 4px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vol-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .vol-slider {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Voice Controls Bar */
+    .controls-bar {
+      padding: 12px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .ctrl-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .ctrl-btn:hover:not(:disabled) { background: var(--bg-hover); }
+    .ctrl-btn.active-danger {
+      background: rgba(237, 66, 69, 0.2);
+      border-color: var(--danger);
+      color: #ff8a8c;
+    }
+    .ctrl-btn.active-good {
+      background: rgba(35, 165, 90, 0.22);
+      border-color: var(--green);
+      color: #7bf0a8;
+    }
+    .ctrl-btn.active-accent {
+      background: rgba(88, 101, 242, 0.25);
+      border-color: var(--accent);
+      color: #c5cbff;
+    }
+
+    .mobile-ptt {
+      display: none;
+      margin: 0 16px 10px;
+      padding: 15px;
+      border-radius: 12px;
+      background: var(--bg-panel);
+      border: 2px solid var(--accent);
+      text-align: center;
+      font-weight: 700;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .mobile-ptt.visible { display: block; }
+    .mobile-ptt.talking {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    /* Text Chat Panel */
+    .chat-panel {
+      background: var(--bg-sidebar);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      z-index: 20;
+    }
+    .chat-header {
+      height: 56px;
+      padding: 0 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .chat-msg {
+      background: var(--bg-panel);
+      padding: 8px 11px;
+      border-radius: 10px;
+      word-break: break-word;
+    }
+    .chat-msg-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 3px;
+      font-size: 12px;
+    }
+    .chat-msg-nick { font-weight: 700; color: #b9c1ff; }
+    .chat-msg-time { color: var(--text-muted); font-size: 11px; }
+    .chat-msg-text { font-size: 13.5px; line-height: 1.4; white-space: pre-wrap; }
+    .chat-form {
+      padding: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+    .chat-input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-send {
+      padding: 0 14px;
+      border-radius: 9px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .chat-send:hover:not(:disabled) { background: var(--accent-hover); }
+
+    .badge-dot {
+      display: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--danger);
+    }
+    .badge-dot.show { display: inline-block; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 12, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .modal-card h2 { font-size: 19px; }
+    .modal-card p { font-size: 13.5px; color: var(--text-muted); line-height: 1.5; }
+    .modal-input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 15px;
+      outline: none;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+    .modal-btn {
+      padding: 11px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+    }
+    .modal-btn:hover { background: var(--accent-hover); }
+
+    /* Toasts */
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 200;
+      pointer-events: none;
+    }
+    .toast {
+      background: #232838;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    }
+
+    /* Mobile Responsive */
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .mobile-only { display: inline-flex; }
+      .sidebar, .chat-panel {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        width: min(85vw, 310px);
+        transition: transform 0.2s ease;
+      }
+      .sidebar { left: 0; transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,0.7); }
+      .chat-panel { right: 0; transform: translateX(100%); }
+      .chat-panel.open { transform: translateX(0); box-shadow: 0 0 40px rgba(0,0,0,0.7); }
+      .hotkeys-hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Модалка ввода никнейма -->
+  <div class="modal-backdrop" id="nickModal">
+    <div class="modal-card">
+      <h2>Добро пожаловать в Говорилку</h2>
+      <p>Введите никнейм — без регистрации и паролей. Он сохранится в браузере.</p>
+      <input class="modal-input" id="nickInput" type="text" maxlength="24" placeholder="Например: Валера" autocomplete="off" />
+      <button class="modal-btn" id="nickSaveBtn">Продолжить</button>
+    </div>
+  </div>
+
+  <div class="app">
+    <!-- Левая панель: каналы -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div><span class="brand-dot"></span>Говорилка</div>
+        <button class="icon-mini-btn mobile-only" id="closeSidebarBtn" title="Закрыть">✕</button>
+      </div>
+
+      <div class="sidebar-body">
+        <div class="section-title">Голосовые каналы</div>
+        <div id="publicChannelsList"></div>
+
+        <div id="privateRoomSection" style="display:none; margin-top:12px;">
+          <div class="section-title">Приватная комната</div>
+          <div id="privateChannelContainer"></div>
+        </div>
+
+        <button class="create-private-btn" id="createPrivateBtn">
+          + Создать приватную комнату
+        </button>
+
+        <div class="hotkeys-hint">
+          <div><kbd>M</kbd> — микрофон</div>
+          <div><kbd>D</kbd> — заглушить звук</div>
+          <div><kbd>P</kbd> — режим рации (PTT)</div>
+          <div><kbd id="pttHintKey">Space</kbd> — говорить (PTT)</div>
+        </div>
+      </div>
+
+      <div class="user-footer">
+        <div class="user-meta">
+          <div class="user-nick" id="sidebarNick">Гость</div>
+          <div class="user-status" id="connectionStatus">Не в канале</div>
+        </div>
+        <button class="icon-mini-btn" id="changeNickBtn" title="Сменить ник">✎</button>
+      </div>
+    </aside>
+
+    <!-- Центр: голос + демонстрация экрана -->
+    <main class="main">
+      <header class="topbar">
+        <button class="pill-btn mobile-only" id="toggleSidebarBtn">☰ Каналы</button>
+        <div class="topbar-title" id="currentRoomName">Выберите канал</div>
+        <div class="topbar-actions">
+          <button class="pill-btn" id="copyLinkBtn" style="display:none;">🔗 Ссылка</button>
+          <button class="pill-btn danger" id="leaveBtn" style="display:none;">Отключиться</button>
+          <button class="pill-btn mobile-only" id="toggleChatBtn">
+            💬 Чат <span class="badge-dot" id="chatBadge"></span>
+          </button>
+        </div>
+      </header>
+
+      <div class="banner invite" id="inviteBanner">
+        <div>Вас пригласили в комнату <b id="inviteRoomLabel"></b></div>
+        <button class="pill-btn" id="inviteJoinBtn" style="background:var(--accent);border-color:var(--accent);color:#fff;">Войти</button>
+      </div>
+
+      <div class="stage-scroll">
+        <section class="screen-stage" id="screenStage">
+          <div class="section-title" style="padding:0;">Демонстрация экрана</div>
+          <div class="screen-grid" id="screenGrid"></div>
+        </section>
+
+        <div class="empty-hint" id="emptyStageHint">
+          <h2>Голосовые комнаты готовы</h2>
+          <p>Выберите один из постоянных каналов слева или создайте приватную комнату и скиньте ссылку друзьям.</p>
+        </div>
+
+        <section class="peers-grid" id="peersGrid"></section>
+      </div>
+
+      <!-- Кнопка PTT для смартфонов и тачскринов -->
+      <div class="mobile-ptt" id="mobilePttBtn">🎙 Удерживайте, чтобы говорить</div>
+
+      <footer class="controls-bar">
+        <button class="ctrl-btn" id="btnMute" disabled>🎙 Микрофон</button>
+        <button class="ctrl-btn" id="btnDeafen" disabled>🎧 Звук</button>
+        <button class="ctrl-btn" id="btnScreen" disabled>🖥 Экран</button>
+        <button class="ctrl-btn" id="btnPttMode">📻 Рация: Выкл</button>
+        <button class="ctrl-btn" id="btnPttBind" title="Назначить клавишу Push-to-Talk">
+          ⌨ <span id="pttKeyLabel">Space</span>
+        </button>
+      </footer>
+    </main>
+
+    <!-- Правая панель: текстовый чат -->
+    <aside class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <span>Текстовый чат</span>
+        <button class="icon-mini-btn mobile-only" id="closeChatBtn">✕</button>
+      </div>
+      <div class="chat-messages" id="chatMessages"></div>
+      <form class="chat-form" id="chatForm">
+        <input class="chat-input" id="chatInput" type="text" maxlength="1000" placeholder="Войдите в комнату..." disabled autocomplete="off" />
+        <button class="chat-send" id="chatSendBtn" type="submit" disabled>➤</button>
+      </form>
+    </aside>
+  </div>
+
+  <!-- Скрытый контейнер для <audio> элементов (нужен для декодирования WebRTC в Chrome) -->
+  <div id="audioSink" style="display:none;"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getDatabase, ref, set, update, push, remove,
+      onValue, onChildAdded, onChildChanged, onChildRemoved,
+      onDisconnect, query, limitToLast, serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
+
+    // =========================================================================
+    // 1. НАСТРОЙКИ FIREBASE (проект govorilkadh)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyB9pv5LVAfqkoH_IeWL7vnm_CKo2q-eGGI",
+      authDomain: "govorilkadh.firebaseapp.com",
+      databaseURL: "https://govorilkadh-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "govorilkadh",
+      storageBucket: "govorilkadh.firebasestorage.app",
+      messagingSenderId: "767270585874",
+      appId: "1:767270585874:web:31a29f5b90af77049dbacb",
+      measurementId: "G-Z05PJNJY3M"
+    };
+
+    // =========================================================================
+    // 2. НАСТРОЙКИ STUN / TURN (для звонков через мобильный интернет 4G/5G)
+    // =========================================================================
+    // Если с мобильного интернета не будет слышно друг друга:
+    // возьмите бесплатный ключ (20 ГБ/мес) на https://www.metered.ca/tools/openrelay/
+    // и вставьте ссылку вида: "https://ВАШЕ_ИМЯ.metered.live/api/v1/turn/credentials?apiKey=ВАШ_КЛЮЧ"
+    const METERED_TURN_API_URL = "";
+
+    let ICE_SERVERS = [
+      { urls: "stun:stun.l.google.com:19302" },
+      { urls: "stun:stun1.l.google.com:19302" },
+      { urls: "stun:stun2.l.google.com:19302" }
+    ];
+
+    // Постоянные голосовые каналы
+    const PUBLIC_CHANNELS = [
+      { id: "general", name: "Общий" },
+      { id: "gaming", name: "Игры" },
+      { id: "chill", name: "Чилл / АФК" }
+    ];
+
+    // =========================================================================
+    // СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+    // =========================================================================
+    const myId = "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
+    let myNick = localStorage.getItem("vc_nick") || "";
+    let db = null;
+
+    let currentRoomId = null;
+    let currentRoomName = "";
+    let localStream = null;
+    let screenStream = null;
+
+    let audioCtx = null;
+    let localAnalyser = null;
+
+    let isMuted = false;
+    let isDeafened = false;
+    let pttEnabled = localStorage.getItem("vc_ptt") === "1";
+    let pttKey = localStorage.getItem("vc_ptt_key") || "Space";
+    let pttActive = false;
+    let isRebindingPtt = false;
+
+    const peers = new Map();
+    const channelPresence = {};
+    let roomUnsubs = [];
+    let activeOnDisconnectRefs = [];
+
+    const $ = (id) => document.getElementById(id);
+    const ui = {
+      sidebar: $("sidebar"),
+      chatPanel: $("chatPanel"),
+      publicChannelsList: $("publicChannelsList"),
+      privateRoomSection: $("privateRoomSection"),
+      privateChannelContainer: $("privateChannelContainer"),
+      sidebarNick: $("sidebarNick"),
+      connectionStatus: $("connectionStatus"),
+      currentRoomName: $("currentRoomName"),
+      copyLinkBtn: $("copyLinkBtn"),
+      leaveBtn: $("leaveBtn"),
+      inviteBanner: $("inviteBanner"),
+      inviteRoomLabel: $("inviteRoomLabel"),
+      inviteJoinBtn: $("inviteJoinBtn"),
+      screenStage: $("screenStage"),
+      screenGrid: $("screenGrid"),
+      peersGrid: $("peersGrid"),
+      emptyStageHint: $("emptyStageHint"),
+      mobilePttBtn: $("mobilePttBtn"),
+      btnMute: $("btnMute"),
+      btnDeafen: $("btnDeafen"),
+      btnScreen: $("btnScreen"),
+      btnPttMode: $("btnPttMode"),
+      btnPttBind: $("btnPttBind"),
+      pttKeyLabel: $("pttKeyLabel"),
+      pttHintKey: $("pttHintKey"),
+      chatMessages: $("chatMessages"),
+      chatForm: $("chatForm"),
+      chatInput: $("chatInput"),
+      chatSendBtn: $("chatSendBtn"),
+      chatBadge: $("chatBadge"),
+      nickModal: $("nickModal"),
+      nickInput: $("nickInput"),
+      nickSaveBtn: $("nickSaveBtn"),
+      audioSink: $("audioSink"),
+      toastContainer: $("toastContainer")
+    };
+
+    // =========================================================================
+    // ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+    // =========================================================================
+    function toast(text) {
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = text;
+      ui.toastContainer.appendChild(el);
+      setTimeout(() => el.remove(), 3200);
+    }
+
+    function colorFromString(str) {
+      const palette = ["#5865f2", "#eb459e", "#23a55a", "#f0b232", "#00a8fc", "#e67e22", "#9b59b6"];
+      let hash = 0;
+      for (let i = 0; i < str.length; i++) hash = str.charCodeAt(i) + ((hash << 5) - hash);
+      return palette[Math.abs(hash) % palette.length];
+    }
+
+    function formatKeyCode(code) {
+      if (code === "Space") return "Space";
+      if (code.startsWith("Key")) return code.slice(3);
+      if (code.startsWith("Digit")) return code.slice(5);
+      return code;
+    }
+
+    function getRoomDisplayName(roomId) {
+      const pub = PUBLIC_CHANNELS.find((c) => c.id === roomId);
+      return pub ? pub.name : "Приватная (" + roomId.replace(/^priv-/, "") + ")";
+    }
+
+    async function loadTurnServers() {
+      if (!METERED_TURN_API_URL) return;
+      try {
+        const res = await fetch(METERED_TURN_API_URL);
+        const turnList = await res.json();
+        if (Array.isArray(turnList) && turnList.length) {
+          ICE_SERVERS = [...ICE_SERVERS, ...turnList];
+        }
+      } catch (err) {
+        console.warn("Не удалось загрузить TURN-серверы, используем STUN:", err);
+      }
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx || audioCtx.state === "closed") {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    // =========================================================================
+    // ИНИЦИАЛИЗАЦИЯ FIREBASE И САЙДБАРА
+    // =========================================================================
+    async function init() {
+      updatePttUI();
+      renderPublicSidebar();
+
+      if (!myNick) {
+        openNickModal(true);
+      } else {
+        ui.sidebarNick.textContent = myNick;
+      }
+
+      await loadTurnServers();
+      const app = initializeApp(FIREBASE_CONFIG);
+      db = getDatabase(app);
+
+      PUBLIC_CHANNELS.forEach((ch) => {
+        onValue(ref(db, `rooms/${ch.id}/peers`), (snap) => {
+          channelPresence[ch.id] = snap.val() || {};
+          renderPublicSidebar();
+        });
+      });
+
+      const urlRoom = new URLSearchParams(window.location.search).get("room");
+      if (urlRoom) {
+        ui.inviteRoomLabel.textContent = getRoomDisplayName(urlRoom);
+        ui.inviteBanner.style.display = "flex";
+        ui.inviteJoinBtn.onclick = () => {
+          ui.inviteBanner.style.display = "none";
+          joinRoom(urlRoom);
+        };
+      }
+    }
+
+    function renderPublicSidebar() {
+      ui.publicChannelsList.innerHTML = "";
+      PUBLIC_CHANNELS.forEach((ch) => {
+        const peersObj = channelPresence[ch.id] || {};
+        const list = Object.entries(peersObj);
+
+        const group = document.createElement("div");
+        group.className = "channel-group";
+
+        const btn = document.createElement("button");
+        btn.className = "channel-btn" + (currentRoomId === ch.id ? " active" : "");
+        btn.innerHTML = `<span>🔊</span><span>${ch.name}</span><span class="channel-count">${list.length}</span>`;
+        btn.onclick = () => {
+          ui.sidebar.classList.remove("open");
+          joinRoom(ch.id);
+        };
+        group.appendChild(btn);
+
+        if (list.length > 0) {
+          const peersWrap = document.createElement("div");
+          peersWrap.className = "channel-peers";
+          list.forEach(([pid, info]) => {
+            const row = document.createElement("div");
+            row.className = "sidebar-peer";
+            row.dataset.sidebarPeer = pid;
+
+            const av = document.createElement("div");
+            av.className = "sidebar-avatar";
+            av.style.background = colorFromString(info.nick || pid);
+            av.textContent = (info.nick || "?").slice(0, 1).toUpperCase();
+
+            const name = document.createElement("span");
+            name.textContent = info.nick || "Участник";
+
+            row.append(av, name);
+            if (info.muted) {
+              const m = document.createElement("span");
+              m.textContent = "🔇";
+              m.style.marginLeft = "auto";
+              m.style.fontSize = "11px";
+              row.appendChild(m);
+            }
+            peersWrap.appendChild(row);
+          });
+          group.appendChild(peersWrap);
+        }
+
+        ui.publicChannelsList.appendChild(group);
+      });
+
+      const isPrivate = currentRoomId && !PUBLIC_CHANNELS.some((c) => c.id === currentRoomId);
+      ui.privateRoomSection.style.display = isPrivate ? "block" : "none";
+      if (isPrivate) {
+        ui.privateChannelContainer.innerHTML = "";
+        const btn = document.createElement("button");
+        btn.className = "channel-btn active";
+        btn.innerHTML = `<span>🔒</span><span>${getRoomDisplayName(currentRoomId)}</span><span class="channel-count">${peers.size + 1}</span>`;
+        ui.privateChannelContainer.appendChild(btn);
+      }
+    }
+
+    // =========================================================================
+    // ВХОД И ВЫХОД ИЗ ГОЛОСОВОЙ КОМНАТЫ
+    // =========================================================================
+    async function joinRoom(roomId) {
+      if (!db) return;
+      if (!myNick) {
+        openNickModal(true);
+        return;
+      }
+      if (currentRoomId === roomId) return;
+
+      await leaveRoom();
+
+      ensureAudioContext();
+      currentRoomId = roomId;
+      currentRoomName = getRoomDisplayName(roomId);
+      ui.inviteBanner.style.display = "none";
+
+      const url = new URL(window.location.href);
+      if (PUBLIC_CHANNELS.some((c) => c.id === roomId)) {
+        url.searchParams.delete("room");
+      } else {
+        url.searchParams.set("room", roomId);
+      }
+      history.replaceState(null, "", url.toString());
+
+      try {
+        localStream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true
+          },
+          video: false
+        });
+        const src = audioCtx.createMediaStreamSource(localStream);
+        localAnalyser = audioCtx.createAnalyser();
+        localAnalyser.fftSize = 256;
+        src.connect(localAnalyser);
+      } catch (err) {
+        localStream = null;
+        localAnalyser = null;
+        isMuted = true;
+        toast("Микрофон недоступен — вход в режиме слушателя");
+      }
+
+      ui.currentRoomName.textContent = (PUBLIC_CHANNELS.some((c) => c.id === roomId) ? "🔊 " : "🔒 ") + currentRoomName;
+      ui.copyLinkBtn.style.display = "inline-flex";
+      ui.leaveBtn.style.display = "inline-flex";
+      ui.emptyStageHint.style.display = "none";
+      ui.btnMute.disabled = !localStream;
+      ui.btnDeafen.disabled = false;
+      ui.btnScreen.disabled = false;
+      ui.chatInput.disabled = false;
+      ui.chatSendBtn.disabled = false;
+      ui.chatInput.placeholder = `Написать в ${currentRoomName}...`;
+      ui.connectionStatus.textContent = "В канале: " + currentRoomName;
+      ui.connectionStatus.classList.add("connected");
+
+      applyMicState(false);
+      updateControlsUI();
+      upsertPeerCard(myId, { nick: myNick, muted: isEffectivelyMuted(), deafened: isDeafened, screen: false }, true);
+
+      const myPeerRef = ref(db, `rooms/${roomId}/peers/${myId}`);
+      const mySignalsRef = ref(db, `signals/${roomId}/${myId}`);
+
+      const discPeer = onDisconnect(myPeerRef);
+      const discSig = onDisconnect(mySignalsRef);
+      await discPeer.remove();
+      await discSig.remove();
+      activeOnDisconnectRefs = [discPeer, discSig];
+
+      await set(myPeerRef, {
+        nick: myNick,
+        muted: isEffectivelyMuted(),
+        deafened: isDeafened,
+        screen: false,
+        joinedAt: serverTimestamp()
+      });
+
+      const unsubSignals = onChildAdded(mySignalsRef, (snap) => {
+        const msg = snap.val();
+        remove(snap.ref).catch(() => {});
+        if (msg && msg.from && msg.from !== myId) {
+          handleSignal(msg.from, msg);
+        }
+      });
+
+      const peersRef = ref(db, `rooms/${roomId}/peers`);
+      const unsubPeerAdd = onChildAdded(peersRef, (snap) => {
+        const pid = snap.key;
+        const info = snap.val();
+        if (!info || pid === myId) return;
+        const peer = ensurePeer(pid, info);
+        peer.info = info;
+        upsertPeerCard(pid, info, false);
+        renderPublicSidebar();
+      });
+
+      const unsubPeerChange = onChildChanged(peersRef, (snap) => {
+        const pid = snap.key;
+        const info = snap.val();
+        if (!info || pid === myId) return;
+        const peer = peers.get(pid);
+        if (peer) {
+          peer.info = info;
+          if (!info.screen) removeScreenTile(pid);
+        }
+        upsertPeerCard(pid, info, false);
+      });
+
+      const unsubPeerRemove = onChildRemoved(peersRef, (snap) => {
+        const pid = snap.key;
+        if (pid === myId) return;
+        cleanupPeer(pid);
+        renderPublicSidebar();
+      });
+
+      ui.chatMessages.innerHTML = "";
+      const msgsQuery = query(ref(db, `rooms/${roomId}/messages`), limitToLast(60));
+      const unsubChat = onChildAdded(msgsQuery, (snap) => {
+        const m = snap.val();
+        if (m) appendChatMessage(m);
+      });
+
+      roomUnsubs = [unsubSignals, unsubPeerAdd, unsubPeerChange, unsubPeerRemove, unsubChat];
+      renderPublicSidebar();
+      toast(`Вы подключились к «${currentRoomName}»`);
+    }
+
+    async function leaveRoom() {
+      if (!currentRoomId) return;
+      const prevRoom = currentRoomId;
+      currentRoomId = null;
+
+      if (screenStream) {
+        screenStream.getTracks().forEach((t) => t.stop());
+        screenStream = null;
+        removeScreenTile(myId);
+      }
+
+      roomUnsubs.forEach((u) => { try { u(); } catch (_) {} });
+      roomUnsubs = [];
+
+      for (const pid of Array.from(peers.keys())) {
+        cleanupPeer(pid);
+      }
+
+      for (const d of activeOnDisconnectRefs) {
+        try { await d.cancel(); } catch (_) {}
+      }
+      activeOnDisconnectRefs = [];
+
+      if (db) {
+        await remove(ref(db, `rooms/${prevRoom}/peers/${myId}`)).catch(() => {});
+        await remove(ref(db, `signals/${prevRoom}/${myId}`)).catch(() => {});
+      }
+
+      if (localStream) {
+        localStream.getTracks().forEach((t) => t.stop());
+        localStream = null;
+      }
+      localAnalyser = null;
+      pttActive = false;
+
+      ui.peersGrid.innerHTML = "";
+      ui.screenGrid.innerHTML = "";
+      ui.screenStage.classList.remove("has-streams");
+      ui.emptyStageHint.style.display = "block";
+      ui.currentRoomName.textContent = "Выберите канал";
+      ui.copyLinkBtn.style.display = "none";
+      ui.leaveBtn.style.display = "none";
+      ui.btnMute.disabled = true;
+      ui.btnDeafen.disabled = true;
+      ui.btnScreen.disabled = true;
+      ui.chatInput.disabled = true;
+      ui.chatSendBtn.disabled = true;
+      ui.chatInput.placeholder = "Войдите в комнату...";
+      ui.chatMessages.innerHTML = "";
+      ui.connectionStatus.textContent = "Не в канале";
+      ui.connectionStatus.classList.remove("connected");
+
+      updateControlsUI();
+      updatePttUI();
+      renderPublicSidebar();
+    }
+
+    // =========================================================================
+    // WEBRTC P2P (PERFECT NEGOTIATION)
+    // =========================================================================
+    function sendSignal(targetId, payload) {
+      if (!db || !currentRoomId) return;
+      push(ref(db, `signals/${currentRoomId}/${targetId}`), {
+        from: myId,
+        ...payload
+      }).catch(() => {});
+    }
+
+    function ensurePeer(peerId, info = { nick: "Участник" }) {
+      if (peers.has(peerId)) return peers.get(peerId);
+
+      const pc = new RTCPeerConnection({ iceServers: ICE_SERVERS });
+      const ctx = ensureAudioContext();
+
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 256;
+      const gainNode = ctx.createGain();
+      const savedVol = Number(localStorage.getItem("vc_vol_" + (info.nick || peerId)) ?? 100);
+      gainNode.gain.value = isDeafened ? 0 : savedVol / 100;
+      analyser.connect(gainNode);
+      gainNode.connect(ctx.destination);
+
+      const peer = {
+        id: peerId,
+        info,
+        pc,
+        polite: myId < peerId,
+        makingOffer: false,
+        ignoreOffer: false,
+        pendingIce: [],
+        signalQueue: Promise.resolve(),
+        screenSenders: [],
+        audioEls: [],
+        audioSources: [],
+        analyser,
+        gainNode,
+        volume: savedVol,
+        connState: "connecting"
+      };
+      peers.set(peerId, peer);
+
+      if (localStream) {
+        localStream.getTracks().forEach((track) => pc.addTrack(track, localStream));
+      }
+      if (screenStream) {
+        screenStream.getTracks().forEach((track) => {
+          peer.screenSenders.push(pc.addTrack(track, screenStream));
+        });
+      }
+
+      pc.onicecandidate = ({ candidate }) => {
+        if (candidate) {
+          sendSignal(peerId, { type: "ice", candidate: candidate.toJSON() });
+        }
+      };
+
+      pc.onnegotiationneeded = async () => {
+        try {
+          peer.makingOffer = true;
+          await pc.setLocalDescription();
+          sendSignal(peerId, { type: "desc", description: pc.localDescription.toJSON() });
+        } catch (err) {
+          console.error("Negotiation error:", err);
+        } finally {
+          peer.makingOffer = false;
+        }
+      };
+
+      pc.onconnectionstatechange = () => {
+        peer.connState = pc.connectionState;
+        upsertPeerCard(peerId, peer.info, false);
+        if (pc.connectionState === "failed") {
+          pc.restartIce();
+        }
+      };
+
+      pc.ontrack = (event) => {
+        const track = event.track;
+        const stream = event.streams[0] || new MediaStream([track]);
+
+        if (track.kind === "audio") {
+          const audioEl = document.createElement("audio");
+          audioEl.autoplay = true;
+          audioEl.playsInline = true;
+          audioEl.muted = true;
+          audioEl.srcObject = new MediaStream([track]);
+          ui.audioSink.appendChild(audioEl);
+          audioEl.play().catch(() => {});
+          peer.audioEls.push(audioEl);
+
+          try {
+            const src = ctx.createMediaStreamSource(new MediaStream([track]));
+            src.connect(peer.analyser);
+            peer.audioSources.push(src);
+          } catch (err) {
+            audioEl.muted = isDeafened;
+            audioEl.volume = Math.min(1, peer.volume / 100);
+          }
+
+          track.onended = () => audioEl.remove();
+        } else if (track.kind === "video") {
+          renderScreenTile(peerId, peer.info.nick || "Экран", stream, false);
+          track.onended = () => removeScreenTile(peerId);
+          track.onmute = () => {
+            if (track.readyState === "ended") removeScreenTile(peerId);
+          };
+        }
+      };
+
+      return peer;
+    }
+
+    function handleSignal(fromId, msg) {
+      const peer = ensurePeer(fromId);
+      peer.signalQueue = peer.signalQueue.then(async () => {
+        const pc = peer.pc;
+        if (pc.signalingState === "closed") return;
+
+        try {
+          if (msg.type === "desc" && msg.description) {
+            const desc = msg.description;
+            const offerCollision = desc.type === "offer" && (peer.makingOffer || pc.signalingState !== "stable");
+            peer.ignoreOffer = !peer.polite && offerCollision;
+            if (peer.ignoreOffer) return;
+
+            await pc.setRemoteDescription(desc);
+
+            while (peer.pendingIce.length) {
+              const c = peer.pendingIce.shift();
+              try { await pc.addIceCandidate(c); } catch (_) {}
+            }
+
+            if (desc.type === "offer") {
+              await pc.setLocalDescription();
+              sendSignal(fromId, { type: "desc", description: pc.localDescription.toJSON() });
+            }
+          } else if (msg.type === "ice" && msg.candidate) {
+            if (!pc.remoteDescription) {
+              peer.pendingIce.push(msg.candidate);
+            } else {
+              try {
+                await pc.addIceCandidate(msg.candidate);
+              } catch (err) {
+                if (!peer.ignoreOffer) console.warn("ICE error:", err);
+              }
+            }
+          }
+        } catch (err) {
+          console.error("Signal error from", fromId, err);
+        }
+      });
+    }
+
+    function cleanupPeer(peerId) {
+      const peer = peers.get(peerId);
+      if (peer) {
+        try { peer.pc.close(); } catch (_) {}
+        peer.audioEls.forEach((el) => el.remove());
+        peer.audioSources.forEach((s) => { try { s.disconnect(); } catch (_) {} });
+        try { peer.analyser.disconnect(); peer.gainNode.disconnect(); } catch (_) {}
+        peers.delete(peerId);
+      }
+      removeScreenTile(peerId);
+      const card = ui.peersGrid.querySelector(`[data-peer-id="${peerId}"]`);
+      if (card) card.remove();
+    }
+
+    // =========================================================================
+    // ДЕМОНСТРАЦИЯ ЭКРАНА
+    // =========================================================================
+    async function toggleScreenShare() {
+      if (!currentRoomId) return;
+      if (screenStream) {
+        stopScreenShare();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        toast("Демонстрация экрана не поддерживается в этом браузере");
+        return;
+      }
+
+      try {
+        screenStream = await navigator.mediaDevices.getDisplayMedia({
+          video: { frameRate: 30 },
+          audio: true
+        });
+      } catch (_) {
+        return;
+      }
+
+      const [videoTrack] = screenStream.getVideoTracks();
+      if (videoTrack) {
+        videoTrack.onended = () => stopScreenShare();
+      }
+
+      for (const peer of peers.values()) {
+        screenStream.getTracks().forEach((track) => {
+          peer.screenSenders.push(peer.pc.addTrack(track, screenStream));
+        });
+      }
+
+      renderScreenTile(myId, myNick + " (Ваш экран)", screenStream, true);
+      updateMyFirebaseState({ screen: true });
+      updateControlsUI();
+    }
+
+    function stopScreenShare() {
+      if (!screenStream) return;
+      screenStream.getTracks().forEach((t) => t.stop());
+      screenStream = null;
+
+      for (const peer of peers.values()) {
+        peer.screenSenders.forEach((sender) => {
+          try { peer.pc.removeTrack(sender); } catch (_) {}
+        });
+        peer.screenSenders = [];
+      }
+
+      removeScreenTile(myId);
+      updateMyFirebaseState({ screen: false });
+      updateControlsUI();
+    }
+
+    function renderScreenTile(peerId, label, stream, isLocal) {
+      let tile = ui.screenGrid.querySelector(`[data-screen-peer="${peerId}"]`);
+      if (!tile) {
+        tile = document.createElement("div");
+        tile.className = "screen-tile";
+        tile.dataset.screenPeer = peerId;
+
+        const video = document.createElement("video");
+        video.autoplay = true;
+        video.playsInline = true;
+        video.muted = true;
+
+        const overlay = document.createElement("div");
+        overlay.className = "screen-overlay";
+
+        const lbl = document.createElement("span");
+        lbl.className = "screen-label";
+        lbl.textContent = label;
+
+        const fsBtn = document.createElement("button");
+        fsBtn.className = "screen-fs-btn";
+        fsBtn.textContent = "⛶ На весь экран";
+        fsBtn.onclick = () => {
+          if (video.requestFullscreen) video.requestFullscreen();
+          else if (video.webkitEnterFullscreen) video.webkitEnterFullscreen();
+        };
+
+        overlay.append(lbl, fsBtn);
+        tile.append(video, overlay);
+        ui.screenGrid.appendChild(tile);
+      }
+
+      const video = tile.querySelector("video");
+      video.srcObject = stream;
+      video.play().catch(() => {});
+      ui.screenStage.classList.add("has-streams");
+    }
+
+    function removeScreenTile(peerId) {
+      const tile = ui.screenGrid.querySelector(`[data-screen-peer="${peerId}"]`);
+      if (tile) tile.remove();
+      if (!ui.screenGrid.children.length) {
+        ui.screenStage.classList.remove("has-streams");
+      }
+    }
+
+    // =========================================================================
+    // КАРТОЧКИ УЧАСТНИКОВ И ИНДИВИДУАЛЬНАЯ ГРОМКОСТЬ
+    // =========================================================================
+    function upsertPeerCard(peerId, info, isSelf) {
+      let card = ui.peersGrid.querySelector(`[data-peer-id="${peerId}"]`);
+      const nick = info.nick || "Участник";
+
+      if (!card) {
+        card = document.createElement("div");
+        card.className = "peer-card";
+        card.dataset.peerId = peerId;
+
+        const av = document.createElement("div");
+        av.className = "peer-avatar";
+
+        const nameEl = document.createElement("div");
+        nameEl.className = "peer-name";
+
+        const badges = document.createElement("div");
+        badges.className = "peer-badges";
+
+        card.append(av, nameEl, badges);
+
+        if (!isSelf) {
+          const peer = peers.get(peerId);
+          const initVol = peer ? peer.volume : 100;
+
+          const volWrap = document.createElement("div");
+          volWrap.className = "vol-control";
+          volWrap.innerHTML = `
+            <div class="vol-row">
+              <span>Громкость</span>
+              <span class="vol-val">${initVol}%</span>
+            </div>
+            <input class="vol-slider" type="range" min="0" max="200" step="5" value="${initVol}" />
+          `;
+          const slider = volWrap.querySelector("input");
+          const valLbl = volWrap.querySelector(".vol-val");
+          slider.oninput = () => {
+            const v = Number(slider.value);
+            valLbl.textContent = v + "%";
+            const p = peers.get(peerId);
+            if (p) {
+              p.volume = v;
+              localStorage.setItem("vc_vol_" + (p.info.nick || peerId), String(v));
+              if (!isDeafened) {
+                p.gainNode.gain.setTargetAtTime(v / 100, audioCtx.currentTime, 0.02);
+              }
+            }
+          };
+          card.appendChild(volWrap);
+        }
+
+        ui.peersGrid.appendChild(card);
+      }
+
+      const av = card.querySelector(".peer-avatar");
+      av.style.background = colorFromString(nick);
+      av.textContent = nick.slice(0, 2).toUpperCase();
+
+      card.querySelector(".peer-name").textContent = isSelf ? `${nick} (Вы)` : nick;
+
+      const badges = card.querySelector(".peer-badges");
+      badges.innerHTML = "";
+      if (info.deafened) {
+        badges.innerHTML += `<span class="badge muted">🔇 Без звука</span>`;
+      } else if (info.muted) {
+        badges.innerHTML += `<span class="badge muted">🎙 Выкл</span>`;
+      }
+      if (info.screen) {
+        badges.innerHTML += `<span class="badge live">🖥 Экран</span>`;
+      }
+      if (!isSelf) {
+        const peer = peers.get(peerId);
+        if (peer && peer.connState !== "connected") {
+          const txt = peer.connState === "failed" ? "⚠ Нет P2P (нужен TURN)" : "⏳ Соединение...";
+          badges.innerHTML += `<span class="badge conn">${txt}</span>`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // УПРАВЛЕНИЕ ЗВУКОМ, PTT И ГОРЯЧИЕ КЛАВИШИ
+    // =========================================================================
+    function isEffectivelyMuted() {
+      if (!localStream || isDeafened) return true;
+      return pttEnabled ? !pttActive : isMuted;
+    }
+
+    function updateMyFirebaseState(patch) {
+      if (!db || !currentRoomId) return;
+      update(ref(db, `rooms/${currentRoomId}/peers/${myId}`), patch).catch(() => {});
+      upsertPeerCard(myId, {
+        nick: myNick,
+        muted: isEffectivelyMuted(),
+        deafened: isDeafened,
+        screen: Boolean(screenStream)
+      }, true);
+    }
+
+    function applyMicState(syncDb = true) {
+      const enabled = !isEffectivelyMuted();
+      if (localStream) {
+        localStream.getAudioTracks().forEach((t) => (t.enabled = enabled));
+      }
+      if (syncDb) updateMyFirebaseState({ muted: !enabled, deafened: isDeafened });
+      updateControlsUI();
+    }
+
+    function toggleMute() {
+      if (!localStream || !currentRoomId) return;
+      if (isDeafened) {
+        isDeafened = false;
+        applyDeafenState();
+      }
+      if (pttEnabled) {
+        pttEnabled = false;
+        localStorage.setItem("vc_ptt", "0");
+        isMuted = false;
+        updatePttUI();
+      } else {
+        isMuted = !isMuted;
+      }
+      applyMicState();
+    }
+
+    function toggleDeafen() {
+      if (!currentRoomId) return;
+      isDeafened = !isDeafened;
+      applyDeafenState();
+      applyMicState();
+    }
+
+    function applyDeafenState() {
+      for (const p of peers.values()) {
+        const targetGain = isDeafened ? 0 : p.volume / 100;
+        p.gainNode.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.02);
+      }
+    }
+
+    function togglePttMode() {
+      pttEnabled = !pttEnabled;
+      pttActive = false;
+      localStorage.setItem("vc_ptt", pttEnabled ? "1" : "0");
+      updatePttUI();
+      if (currentRoomId) applyMicState();
+      toast(pttEnabled ? `Режим рации включён (удерживайте ${formatKeyCode(pttKey)})` : "Обычный режим микрофона");
+    }
+
+    function updatePttUI() {
+      const label = formatKeyCode(pttKey);
+      ui.pttKeyLabel.textContent = isRebindingPtt ? "Нажмите клавишу..." : label;
+      ui.pttHintKey.textContent = label;
+      ui.btnPttMode.textContent = pttEnabled ? "📻 Рация: Вкл" : "📻 Рация: Выкл";
+      ui.btnPttMode.classList.toggle("active-accent", pttEnabled);
+      ui.mobilePttBtn.classList.toggle("visible", pttEnabled && Boolean(currentRoomId));
+      ui.mobilePttBtn.classList.toggle("talking", pttActive);
+    }
+
+    function updateControlsUI() {
+      const mutedNow = isEffectivelyMuted();
+      ui.btnMute.textContent = mutedNow ? "🔇 Микрофон выкл" : "🎙 Микрофон вкл";
+      ui.btnMute.classList.toggle("active-danger", mutedNow && Boolean(currentRoomId));
+      ui.btnMute.classList.toggle("active-good", !mutedNow && pttEnabled && pttActive);
+
+      ui.btnDeafen.textContent = isDeafened ? "🔕 Звук выкл" : "🎧 Звук вкл";
+      ui.btnDeafen.classList.toggle("active-danger", isDeafened && Boolean(currentRoomId));
+
+      ui.btnScreen.textContent = screenStream ? "🛑 Остановить экран" : "🖥 Экран";
+      ui.btnScreen.classList.toggle("active-accent", Boolean(screenStream));
+      updatePttUI();
+    }
+
+    window.addEventListener("keydown", (e) => {
+      if (isRebindingPtt) {
+        e.preventDefault();
+        pttKey = e.code;
+        localStorage.setItem("vc_ptt_key", pttKey);
+        isRebindingPtt = false;
+        updatePttUI();
+        toast(`Клавиша PTT назначена: ${formatKeyCode(pttKey)}`);
+        return;
+      }
+
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA") return;
+
+      if (pttEnabled && e.code === pttKey) {
+        e.preventDefault();
+        if (!e.repeat && currentRoomId && !isDeafened) {
+          pttActive = true;
+          applyMicState();
+        }
+        return;
+      }
+
+      if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.code === "KeyM") toggleMute();
+      else if (e.code === "KeyD") toggleDeafen();
+      else if (e.code === "KeyP") togglePttMode();
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (pttEnabled && e.code === pttKey && pttActive) {
+        pttActive = false;
+        applyMicState();
+      }
+    });
+
+    window.addEventListener("blur", () => {
+      if (pttActive) {
+        pttActive = false;
+        applyMicState();
+      }
+    });
+
+    ui.mobilePttBtn.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!currentRoomId || !pttEnabled || isDeafened) return;
+      pttActive = true;
+      applyMicState();
+    });
+    const endTouchPtt = () => {
+      if (pttActive) {
+        pttActive = false;
+        applyMicState();
+      }
+    };
+    ui.mobilePttBtn.addEventListener("pointerup", endTouchPtt);
+    ui.mobilePttBtn.addEventListener("pointercancel", endTouchPtt);
+    ui.mobilePttBtn.addEventListener("pointerleave", endTouchPtt);
+
+    // =========================================================================
+    // ИНДИКАТОР РЕЧИ (АНАЛИЗ ГРОМКОСТИ)
+    // =========================================================================
+    const audioBuf = new Uint8Array(128);
+    function getLevel(analyser) {
+      if (!analyser) return 0;
+      analyser.getByteTimeDomainData(audioBuf);
+      let sum = 0;
+      for (let i = 0; i < audioBuf.length; i++) {
+        const v = (audioBuf[i] - 128) / 128;
+        sum += v * v;
+      }
+      return Math.sqrt(sum / audioBuf.length);
+    }
+
+    function setSpeakingVisual(peerId, speaking) {
+      const card = ui.peersGrid.querySelector(`[data-peer-id="${peerId}"]`);
+      if (card) card.classList.toggle("speaking", speaking);
+      const side = document.querySelector(`[data-sidebar-peer="${peerId}"]`);
+      if (side) side.classList.toggle("speaking", speaking);
+    }
+
+    setInterval(() => {
+      if (!currentRoomId) return;
+      const mySpeaking = !isEffectivelyMuted() && getLevel(localAnalyser) > 0.018;
+      setSpeakingVisual(myId, mySpeaking);
+
+      for (const [pid, peer] of peers.entries()) {
+        const speaking = getLevel(peer.analyser) > 0.015;
+        setSpeakingVisual(pid, speaking);
+      }
+    }, 85);
+
+    // =========================================================================
+    // ТЕКСТОВЫЙ ЧАТ
+    // =========================================================================
+    function appendChatMessage(m) {
+      const item = document.createElement("div");
+      item.className = "chat-msg";
+
+      const head = document.createElement("div");
+      head.className = "chat-msg-head";
+
+      const nick = document.createElement("span");
+      nick.className = "chat-msg-nick";
+      nick.textContent = m.nick || "Гость";
+
+      const time = document.createElement("span");
+      time.className = "chat-msg-time";
+      const d = m.ts ? new Date(m.ts) : new Date();
+      time.textContent = d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+      const text = document.createElement("div");
+      text.className = "chat-msg-text";
+      text.textContent = m.text || "";
+
+      head.append(nick, time);
+      item.append(head, text);
+      ui.chatMessages.appendChild(item);
+      ui.chatMessages.scrollTop = ui.chatMessages.scrollHeight;
+
+      if (!ui.chatPanel.classList.contains("open") && m.peerId !== myId) {
+        ui.chatBadge.classList.add("show");
+      }
+    }
+
+    ui.chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = ui.chatInput.value.trim();
+      if (!text || !db || !currentRoomId) return;
+      ui.chatInput.value = "";
+      push(ref(db, `rooms/${currentRoomId}/messages`), {
+        peerId: myId,
+        nick: myNick,
+        text,
+        ts: Date.now()
+      }).catch(() => toast("Не удалось отправить сообщение"));
+    });
+
+    // =========================================================================
+    // МОДАЛКА НИКНЕЙМА И КНОПКИ ИНТЕРФЕЙСА
+    // =========================================================================
+    function openNickModal(required = false) {
+      ui.nickInput.value = myNick;
+      ui.nickModal.classList.add("open");
+      ui.nickModal.dataset.required = required ? "1" : "0";
+      setTimeout(() => ui.nickInput.focus(), 50);
+    }
+
+    function saveNick() {
+      const val = ui.nickInput.value.trim();
+      if (!val) return;
+      myNick = val.slice(0, 24);
+      localStorage.setItem("vc_nick", myNick);
+      ui.sidebarNick.textContent = myNick;
+      ui.nickModal.classList.remove("open");
+      if (currentRoomId) {
+        updateMyFirebaseState({ nick: myNick });
+      }
+    }
+
+    ui.nickSaveBtn.onclick = saveNick;
+    ui.nickInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") saveNick();
+    });
+    ui.nickModal.addEventListener("click", (e) => {
+      if (e.target === ui.nickModal && ui.nickModal.dataset.required !== "1") {
+        ui.nickModal.classList.remove("open");
+      }
+    });
+
+    $("changeNickBtn").onclick = () => openNickModal(false);
+    $("createPrivateBtn").onclick = () => {
+      const id = "priv-" + Math.random().toString(36).slice(2, 8);
+      ui.sidebar.classList.remove("open");
+      joinRoom(id).then(() => copyCurrentLink());
+    };
+
+    function copyCurrentLink() {
+      if (!currentRoomId) return;
+      const url = new URL(window.location.href);
+      url.searchParams.set("room", currentRoomId);
+      navigator.clipboard.writeText(url.toString())
+        .then(() => toast("Ссылка на комнату скопирована!"))
+        .catch(() => prompt("Скопируйте ссылку:", url.toString()));
+    }
+
+    ui.copyLinkBtn.onclick = copyCurrentLink;
+    ui.leaveBtn.onclick = () => leaveRoom();
+    ui.btnMute.onclick = toggleMute;
+    ui.btnDeafen.onclick = toggleDeafen;
+    ui.btnScreen.onclick = toggleScreenShare;
+    ui.btnPttMode.onclick = togglePttMode;
+    ui.btnPttBind.onclick = () => {
+      isRebindingPtt = !isRebindingPtt;
+      updatePttUI();
+    };
+
+    $("toggleSidebarBtn").onclick = () => ui.sidebar.classList.toggle("open");
+    $("closeSidebarBtn").onclick = () => ui.sidebar.classList.remove("open");
+    $("toggleChatBtn").onclick = () => {
+      ui.chatPanel.classList.toggle("open");
+      ui.chatBadge.classList.remove("show");
+    };
+    $("closeChatBtn").onclick = () => ui.chatPanel.classList.remove("open");
+
+    document.addEventListener("click", () => {
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    });
+
+    init();
+  </script>
+</body>
+</html>
