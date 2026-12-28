@@ -133,12 +133,12 @@
 
     .btn-primary {
       width: 100%;
-      padding: 13px 16px;
+      padding: 12px 16px;
       border-radius: 11px;
       background: var(--accent);
       color: #fff;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 14.5px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -231,7 +231,7 @@
       color: var(--text-muted);
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 14px;
+      gap: 8px 12px;
       justify-content: center;
     }
     .lobby-foot kbd {
@@ -404,35 +404,87 @@
     /* Peers Grid */
     .peers-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
       gap: 14px;
     }
     .peer-card {
       background: var(--bg-panel);
       border: 2px solid var(--border);
       border-radius: var(--radius);
-      padding: 18px 14px 14px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      transition: border-color 0.14s, box-shadow 0.14s;
+      transition: border-color 0.14s, box-shadow 0.14s, opacity 0.15s;
     }
     .peer-card.speaking {
       border-color: var(--green);
       box-shadow: 0 0 18px rgba(35, 165, 90, 0.28);
     }
+    .peer-card.is-away {
+      border-color: rgba(240, 178, 50, 0.55);
+      background: linear-gradient(180deg, rgba(240, 178, 50, 0.07), var(--bg-panel) 55%);
+    }
+    .peer-card.is-away .peer-avatar {
+      opacity: 0.65;
+    }
+
+    /* Media slot inside Peer Card (Avatar OR Webcam) */
+    .peer-media {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      min-height: 76px;
+    }
     .peer-avatar {
-      width: 64px;
-      height: 64px;
+      width: 68px;
+      height: 68px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 23px;
+      font-size: 24px;
       font-weight: 700;
       color: #fff;
+      transition: opacity 0.15s;
     }
+    .peer-cam-wrap {
+      display: none;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      background: #07090f;
+      border-radius: 9px;
+      overflow: hidden;
+      position: relative;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .peer-card.has-cam .peer-avatar { display: none; }
+    .peer-card.has-cam .peer-cam-wrap { display: block; }
+    .peer-cam-wrap video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .peer-cam-wrap video.mirrored {
+      transform: scaleX(-1);
+    }
+    .cam-fs-btn {
+      position: absolute;
+      right: 7px;
+      bottom: 7px;
+      background: rgba(0, 0, 0, 0.68);
+      padding: 4px 7px;
+      border-radius: 6px;
+      font-size: 12px;
+      color: #fff;
+      opacity: 0.85;
+    }
+    .cam-fs-btn:hover { opacity: 1; background: var(--accent); }
+
     .peer-name {
       font-weight: 600;
       font-size: 15px;
@@ -441,6 +493,28 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    /* Away Banner inside Peer Card */
+    .peer-away-box {
+      display: none;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: rgba(240, 178, 50, 0.14);
+      border: 1px solid rgba(240, 178, 50, 0.35);
+      color: #ffe099;
+      font-size: 12px;
+      line-height: 1.35;
+      text-align: center;
+      word-break: break-word;
+    }
+    .peer-card.is-away .peer-away-box { display: block; }
+    .peer-away-head {
+      font-weight: 700;
+      color: #ffd166;
+      margin-bottom: 2px;
+    }
+
     .peer-badges {
       display: flex;
       gap: 6px;
@@ -458,6 +532,7 @@
     }
     .badge.muted { background: rgba(237, 66, 69, 0.18); color: #ff8a8c; }
     .badge.live { background: rgba(88, 101, 242, 0.25); color: #a8b1ff; }
+    .badge.cam { background: rgba(35, 165, 90, 0.2); color: #7bf0a8; }
     .badge.conn { background: rgba(240, 178, 50, 0.16); color: #ffd882; }
     .badge.retry {
       background: rgba(237, 66, 69, 0.24);
@@ -468,7 +543,7 @@
 
     .vol-control {
       width: 100%;
-      margin-top: 4px;
+      margin-top: auto;
       padding-top: 10px;
       border-top: 1px solid rgba(255,255,255,0.06);
       display: flex;
@@ -520,18 +595,18 @@
     }
 
     .controls-bar {
-      padding: 12px 16px;
+      padding: 11px 14px;
       border-top: 1px solid var(--border);
       background: var(--bg-sidebar);
       display: flex;
       align-items: center;
       justify-content: center;
       flex-wrap: wrap;
-      gap: 9px;
+      gap: 8px;
       flex-shrink: 0;
     }
     .ctrl-btn {
-      padding: 10px 14px;
+      padding: 9px 13px;
       border-radius: 10px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
@@ -539,7 +614,7 @@
       font-weight: 600;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       transition: background 0.15s, border-color 0.15s;
     }
     .ctrl-btn:hover:not(:disabled) { background: var(--bg-hover); }
@@ -557,6 +632,11 @@
       background: rgba(88, 101, 242, 0.25);
       border-color: var(--accent);
       color: #c5cbff;
+    }
+    .ctrl-btn.active-warn {
+      background: rgba(240, 178, 50, 0.22);
+      border-color: var(--warn);
+      color: #ffe099;
     }
 
     /* Text Chat Panel */
@@ -671,7 +751,7 @@
     .modal-backdrop.open { display: flex; }
     .modal-card {
       width: 100%;
-      max-width: 400px;
+      max-width: 420px;
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 16px;
@@ -712,12 +792,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 10px;
       padding: 10px 12px;
       border-radius: 10px;
       background: var(--bg-input);
       border: 1px solid var(--border);
-      font-size: 13.5px;
+      font-size: 13px;
       cursor: pointer;
+    }
+
+    .away-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .preset-chip {
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    .preset-chip:hover {
+      background: var(--bg-hover);
+      border-color: var(--warn);
     }
 
     /* Toasts */
@@ -740,6 +839,8 @@
       border-radius: 10px;
       font-size: 13px;
       box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+      text-align: center;
+      max-width: 90vw;
     }
 
     /* Mobile Responsive */
@@ -762,6 +863,9 @@
       .hide-xs { display: none; }
       .lobby-foot { display: none; }
     }
+    @media (max-width: 560px) {
+      .ctrl-btn { padding: 8px 10px; font-size: 12.5px; }
+    }
   </style>
 </head>
 <body>
@@ -777,16 +881,20 @@
     </div>
   </div>
 
-  <!-- Модалка выбора аудиоустройств -->
+  <!-- Модалка настроек устройств (микрофон, камера, наушники) -->
   <div class="modal-backdrop" id="devicesModal">
     <div class="modal-card">
       <div class="modal-head">
-        <h2>Настройки звука</h2>
+        <h2>Устройства и звук</h2>
         <button class="icon-mini-btn" id="closeDevicesBtn">✕</button>
       </div>
       <div class="field-group">
         <label for="micSelect">Микрофон</label>
         <select class="select-input" id="micSelect"></select>
+      </div>
+      <div class="field-group">
+        <label for="camSelect">Веб-камера</label>
+        <select class="select-input" id="camSelect"></select>
       </div>
       <div class="field-group" id="speakerGroup">
         <label for="speakerSelect">Наушники / динамики</label>
@@ -800,6 +908,33 @@
     </div>
   </div>
 
+  <!-- Модалка статуса «Отошёл» -->
+  <div class="modal-backdrop" id="awayModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>Куда вы отходите?</h2>
+        <button class="icon-mini-btn" id="closeAwayBtn">✕</button>
+      </div>
+      <p>Другие участники увидят этот статус на вашей карточке.</p>
+      <div class="away-presets" id="awayPresets">
+        <button type="button" class="preset-chip" data-reason="На кухню / поесть">🍔 На кухню / поесть</button>
+        <button type="button" class="preset-chip" data-reason="В туалет">🚻 В туалет</button>
+        <button type="button" class="preset-chip" data-reason="Ответить на звонок">📞 Звонок</button>
+        <button type="button" class="preset-chip" data-reason="По делам">🚶 По делам</button>
+        <button type="button" class="preset-chip" data-reason="За чаем / кофе">☕ За чаем</button>
+        <button type="button" class="preset-chip" data-reason="Скоро вернусь">⏳ Скоро вернусь</button>
+      </div>
+      <form id="awayForm" style="display:flex; flex-direction:column; gap:12px;">
+        <input class="text-input" id="awayReasonInput" type="text" maxlength="60" placeholder="Или напишите свой вариант (например: на 5 минут)..." autocomplete="off" />
+        <label class="toggle-row">
+          <span>Выключить микрофон, пока отошёл</span>
+          <input type="checkbox" id="awayAutoMuteToggle" checked />
+        </label>
+        <button class="btn-primary" type="submit" style="background:#c98a12;">☕ Поставить статус «Отошёл»</button>
+      </form>
+    </div>
+  </div>
+
   <!-- ЭКРАН 1: ЛОББИ (ТОЛЬКО ПРИВАТНЫЕ КОМНАТЫ) -->
   <section class="lobby" id="lobbyView">
     <div class="lobby-card">
@@ -810,7 +945,6 @@
         </button>
       </div>
 
-      <!-- Блок приглашения, если перешли по ?room=... -->
       <div class="invite-box" id="inviteBox">
         <div style="font-size:13px; color:var(--text-muted);">Вас пригласили в приватную комнату</div>
         <div class="invite-code" id="inviteCodeText"></div>
@@ -832,8 +966,10 @@
       </div>
 
       <div class="lobby-foot">
-        <span><kbd>M</kbd> микрофон</span>
+        <span><kbd>M</kbd> мик</span>
         <span><kbd>D</kbd> звук</span>
+        <span><kbd>V</kbd> камера</span>
+        <span><kbd>A</kbd> отошёл</span>
         <span><kbd>P</kbd> рация</span>
         <span><kbd id="lobbyPttKey">Space</kbd> говорить</span>
       </div>
@@ -850,7 +986,7 @@
         </div>
         <div class="topbar-actions">
           <button class="pill-btn accent" id="copyLinkBtn">🔗 <span class="hide-xs">Ссылка</span></button>
-          <button class="pill-btn" id="openDevicesBtn" title="Настройки звука">⚙ <span class="hide-xs">Звук</span></button>
+          <button class="pill-btn" id="openDevicesBtn" title="Микрофон, камера, наушники">⚙ <span class="hide-xs">Устройства</span></button>
           <button class="pill-btn" id="toggleChatBtn">
             💬 <span class="hide-xs">Чат</span> <span class="badge-dot" id="chatBadge"></span>
           </button>
@@ -877,7 +1013,9 @@
       <footer class="controls-bar">
         <button class="ctrl-btn" id="btnMute">🎙 Микрофон</button>
         <button class="ctrl-btn" id="btnDeafen">🎧 Звук</button>
+        <button class="ctrl-btn" id="btnCam">📷 Камера</button>
         <button class="ctrl-btn" id="btnScreen">🖥 Экран</button>
+        <button class="ctrl-btn" id="btnAway">☕ Отошёл</button>
         <button class="ctrl-btn" id="btnPttMode">📻 Рация: Выкл</button>
         <button class="ctrl-btn" id="btnPttBind" title="Назначить клавишу Push-to-Talk">
           ⌨ <span id="pttKeyLabel">Space</span>
@@ -945,6 +1083,7 @@
     const myId = "p_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 7);
     let myNick = localStorage.getItem("vc_nick") || "";
     let selectedMicId = localStorage.getItem("vc_mic_id") || "";
+    let selectedCamId = localStorage.getItem("vc_cam_id") || "";
     let selectedSpeakerId = localStorage.getItem("vc_spk_id") || "";
     let sfxEnabled = localStorage.getItem("vc_sfx") !== "0";
 
@@ -953,6 +1092,7 @@
     let isJoining = false;
     let localStream = null;
     let localMicSource = null;
+    let camStream = null;
     let screenStream = null;
 
     let audioCtx = null;
@@ -960,6 +1100,11 @@
 
     let isMuted = false;
     let isDeafened = false;
+    let isAway = false;
+    let awayReason = "";
+    let awaySince = null;
+    let awayAutoMute = true;
+
     let pttEnabled = localStorage.getItem("vc_ptt") === "1";
     let pttKey = localStorage.getItem("vc_ptt_key") || "Space";
     let pttActive = false;
@@ -991,7 +1136,9 @@
       mobilePttBtn: $("mobilePttBtn"),
       btnMute: $("btnMute"),
       btnDeafen: $("btnDeafen"),
+      btnCam: $("btnCam"),
       btnScreen: $("btnScreen"),
+      btnAway: $("btnAway"),
       btnPttMode: $("btnPttMode"),
       btnPttBind: $("btnPttBind"),
       pttKeyLabel: $("pttKeyLabel"),
@@ -1006,9 +1153,15 @@
       nickSaveBtn: $("nickSaveBtn"),
       devicesModal: $("devicesModal"),
       micSelect: $("micSelect"),
+      camSelect: $("camSelect"),
       speakerGroup: $("speakerGroup"),
       speakerSelect: $("speakerSelect"),
       sfxToggle: $("sfxToggle"),
+      awayModal: $("awayModal"),
+      awayPresets: $("awayPresets"),
+      awayForm: $("awayForm"),
+      awayReasonInput: $("awayReasonInput"),
+      awayAutoMuteToggle: $("awayAutoMuteToggle"),
       audioSink: $("audioSink"),
       toastContainer: $("toastContainer")
     };
@@ -1021,7 +1174,7 @@
       el.className = "toast";
       el.textContent = text;
       ui.toastContainer.appendChild(el);
-      setTimeout(() => el.remove(), 3200);
+      setTimeout(() => el.remove(), 3400);
     }
 
     function colorFromString(str) {
@@ -1036,6 +1189,17 @@
       if (code.startsWith("Key")) return code.slice(3);
       if (code.startsWith("Digit")) return code.slice(5);
       return code;
+    }
+
+    function formatAwayDuration(ts) {
+      if (!ts) return "";
+      const sec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
+      if (sec < 60) return "только что";
+      const min = Math.floor(sec / 60);
+      if (min < 60) return `${min} мин`;
+      const h = Math.floor(min / 60);
+      const rem = min % 60;
+      return rem ? `${h} ч ${rem} мин` : `${h} ч`;
     }
 
     function generateRoomCode() {
@@ -1054,7 +1218,6 @@
           if (r) s = r;
         }
       } catch (_) {}
-      // Убираем символы, запрещённые в ключах Firebase RTDB
       return s.toLowerCase().replace(/[^a-z0-9а-яё_-]/gi, "").slice(0, 32);
     }
 
@@ -1126,7 +1289,6 @@
       ui.audioUnlockBar.classList.toggle("show", needUnlock);
     }
 
-    // Короткие мягкие звуки через Web Audio API (без внешних файлов)
     function playTone(type) {
       if (!sfxEnabled || !audioCtx || audioCtx.state !== "running") return;
       try {
@@ -1183,6 +1345,21 @@
       }
     }
 
+    function getMyPeerSnapshot() {
+      return {
+        nick: myNick,
+        muted: isEffectivelyMuted(),
+        deafened: isDeafened,
+        cam: Boolean(camStream),
+        camStreamId: camStream ? camStream.id : "",
+        screen: Boolean(screenStream),
+        screenStreamId: screenStream ? screenStream.id : "",
+        away: isAway,
+        awayReason: isAway ? awayReason : "",
+        awaySince: isAway ? awaySince : null
+      };
+    }
+
     // =========================================================================
     // ИНИЦИАЛИЗАЦИЯ
     // =========================================================================
@@ -1205,7 +1382,6 @@
       const app = initializeApp(FIREBASE_CONFIG);
       db = getDatabase(app);
 
-      // Проверяем пригласительную ссылку ?room=...
       const urlRoom = parseRoomInput(new URLSearchParams(window.location.search).get("room"));
       if (urlRoom) {
         ui.inviteCodeText.textContent = urlRoom;
@@ -1215,7 +1391,7 @@
     }
 
     // =========================================================================
-    // ЗАХВАТ И ПЕРЕКЛЮЧЕНИЕ АУДИОУСТРОЙСТВ
+    // ЗАХВАТ И ПЕРЕКЛЮЧЕНИЕ УСТРОЙСТВ (МИКРОФОН, КАМЕРА, ДИНАМИК)
     // =========================================================================
     async function acquireMicrophone(deviceId = selectedMicId) {
       const constraints = {
@@ -1235,6 +1411,29 @@
         if (actualId) {
           selectedMicId = actualId;
           localStorage.setItem("vc_mic_id", actualId);
+        }
+      }
+      return stream;
+    }
+
+    async function acquireCamera(deviceId = selectedCamId) {
+      const constraints = {
+        audio: false,
+        video: {
+          width: { ideal: 960 },
+          height: { ideal: 540 },
+          frameRate: { ideal: 24 },
+          ...(deviceId ? { deviceId: { ideal: deviceId } } : { facingMode: "user" })
+        }
+      };
+
+      const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      const track = stream.getVideoTracks()[0];
+      if (track) {
+        const actualId = track.getSettings?.().deviceId;
+        if (actualId) {
+          selectedCamId = actualId;
+          localStorage.setItem("vc_cam_id", actualId);
         }
       }
       return stream;
@@ -1285,8 +1484,40 @@
         ui.btnMute.disabled = false;
         applyMicState(true);
         toast("Микрофон переключён");
-      } catch (err) {
+      } catch (_) {
         toast("Не удалось переключить микрофон");
+      }
+    }
+
+    async function switchCamera(deviceId) {
+      selectedCamId = deviceId;
+      localStorage.setItem("vc_cam_id", deviceId);
+      if (!currentRoomId || !camStream) return;
+
+      try {
+        const newStream = await acquireCamera(deviceId);
+        const newTrack = newStream.getVideoTracks()[0];
+        if (!newTrack) return;
+
+        // Переключаем трек прямо на существующем потоке/сендерах без лишней ренегоциации
+        const oldStream = camStream;
+        camStream = newStream;
+        newTrack.onended = () => stopCamera();
+
+        for (const peer of peers.values()) {
+          if (peer.camSender) {
+            await peer.camSender.replaceTrack(newTrack).catch(() => {});
+          } else {
+            peer.camSender = peer.pc.addTrack(newTrack, camStream);
+          }
+        }
+
+        oldStream.getTracks().forEach((t) => t.stop());
+        setPeerCardCamera(myId, camStream, true);
+        updateMyFirebaseState({ cam: true, camStreamId: camStream.id });
+        toast("Камера переключена");
+      } catch (_) {
+        toast("Не удалось переключить камеру");
       }
     }
 
@@ -1309,6 +1540,7 @@
 
       const devices = await navigator.mediaDevices.enumerateDevices().catch(() => []);
       const mics = devices.filter((d) => d.kind === "audioinput");
+      const cams = devices.filter((d) => d.kind === "videoinput");
       const speakers = devices.filter((d) => d.kind === "audiooutput");
 
       ui.micSelect.innerHTML = "";
@@ -1323,6 +1555,21 @@
           opt.textContent = d.label || `Микрофон ${idx + 1}`;
           if (d.deviceId === selectedMicId) opt.selected = true;
           ui.micSelect.appendChild(opt);
+        });
+      }
+
+      ui.camSelect.innerHTML = "";
+      if (!cams.length) {
+        const opt = document.createElement("option");
+        opt.textContent = "Камера не найдена";
+        ui.camSelect.appendChild(opt);
+      } else {
+        cams.forEach((d, idx) => {
+          const opt = document.createElement("option");
+          opt.value = d.deviceId;
+          opt.textContent = d.label || `Камера ${idx + 1}`;
+          if (d.deviceId === selectedCamId) opt.selected = true;
+          ui.camSelect.appendChild(opt);
         });
       }
 
@@ -1378,7 +1625,6 @@
           toast("Микрофон недоступен — вход в режиме слушателя");
         }
 
-        // Переключаем экран в режим комнаты
         ui.lobbyView.classList.add("hidden");
         ui.roomView.classList.remove("hidden");
         ui.roomCodeLabel.textContent = "🔒 " + roomId;
@@ -1386,10 +1632,9 @@
 
         applyMicState(false);
         updateControlsUI();
-        upsertPeerCard(myId, { nick: myNick, muted: isEffectivelyMuted(), deafened: isDeafened, screen: false }, true);
+        upsertPeerCard(myId, getMyPeerSnapshot(), true);
         updatePeerCount();
 
-        // Регистрация присутствия в Firebase + автоочистка при обрыве связи
         const myPeerRef = ref(db, `rooms/${roomId}/peers/${myId}`);
         const mySignalsRef = ref(db, `signals/${roomId}/${myId}`);
 
@@ -1400,17 +1645,13 @@
         activeOnDisconnectRefs = [discPeer, discSig];
 
         await set(myPeerRef, {
-          nick: myNick,
-          muted: isEffectivelyMuted(),
-          deafened: isDeafened,
-          screen: false,
+          ...getMyPeerSnapshot(),
           joinedAt: serverTimestamp()
         });
 
         let initialPeersLoaded = false;
         setTimeout(() => { initialPeersLoaded = true; }, 1200);
 
-        // Входящие WebRTC-сигналы
         const unsubSignals = onChildAdded(mySignalsRef, (snap) => {
           const msg = snap.val();
           remove(snap.ref).catch(() => {});
@@ -1419,7 +1660,6 @@
           }
         });
 
-        // Участники комнаты
         const peersRef = ref(db, `rooms/${roomId}/peers`);
         const unsubPeerAdd = onChildAdded(peersRef, (snap) => {
           const pid = snap.key;
@@ -1428,6 +1668,7 @@
           const peer = ensurePeer(pid, info);
           peer.info = info;
           upsertPeerCard(pid, info, false);
+          syncPeerVideos(pid);
           updatePeerCount();
           if (initialPeersLoaded) {
             playTone("join");
@@ -1440,11 +1681,22 @@
           const info = snap.val();
           if (!info || pid === myId) return;
           const peer = peers.get(pid);
+          const prevAway = Boolean(peer?.info?.away);
+          const prevReason = peer?.info?.awayReason || "";
           if (peer) {
             peer.info = info;
-            if (!info.screen) removeScreenTile(pid);
           }
           upsertPeerCard(pid, info, false);
+          syncPeerVideos(pid);
+
+          // Уведомляем об изменении статуса «Отошёл»
+          const nick = info.nick || "Участник";
+          if (info.away && (!prevAway || prevReason !== (info.awayReason || ""))) {
+            const reasonTxt = info.awayReason ? `: ${info.awayReason}` : "";
+            toast(`☕ ${nick} отошёл${reasonTxt}`);
+          } else if (!info.away && prevAway) {
+            toast(`👋 ${nick} вернулся`);
+          }
         });
 
         const unsubPeerRemove = onChildRemoved(peersRef, (snap) => {
@@ -1457,7 +1709,6 @@
           if (nick) toast(`${nick} вышел из комнаты`);
         });
 
-        // Текстовый чат комнаты
         ui.chatMessages.innerHTML = "";
         ui.chatMessages.appendChild(ui.chatEmpty);
         ui.chatEmpty.style.display = "block";
@@ -1485,11 +1736,19 @@
       const prevRoom = currentRoomId;
       currentRoomId = null;
 
+      if (camStream) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+      }
       if (screenStream) {
         screenStream.getTracks().forEach((t) => t.stop());
         screenStream = null;
         removeScreenTile(myId);
       }
+
+      isAway = false;
+      awayReason = "";
+      awaySince = null;
 
       roomUnsubs.forEach((u) => { try { u(); } catch (_) {} });
       roomUnsubs = [];
@@ -1521,6 +1780,7 @@
       ui.screenStage.classList.remove("has-streams");
       ui.chatPanel.classList.remove("mobile-open");
       ui.chatBadge.classList.remove("show");
+      ui.awayModal.classList.remove("open");
       syncAudioUnlockBar();
 
       if (returnToLobby) {
@@ -1539,7 +1799,6 @@
       ui.peerCountLabel.textContent = `${total} чел.`;
     }
 
-    // Быстрая очистка при закрытии вкладки (дополнительно к onDisconnect)
     window.addEventListener("pagehide", () => {
       if (!db || !currentRoomId) return;
       remove(ref(db, `rooms/${currentRoomId}/peers/${myId}`)).catch(() => {});
@@ -1547,7 +1806,7 @@
     });
 
     // =========================================================================
-    // WEBRTC P2P (УСИЛЕННЫЙ PERFECT NEGOTIATION)
+    // WEBRTC P2P (PERFECT NEGOTIATION + РАЗДЕЛЕНИЕ КАМЕРЫ И ЭКРАНА)
     // =========================================================================
     function sendSignal(targetId, payload) {
       if (!db || !currentRoomId) return;
@@ -1582,7 +1841,9 @@
         pendingIce: [],
         signalQueue: Promise.resolve(),
         micSender: null,
+        camSender: null,
         screenSenders: [],
+        remoteVideos: new Map(), // Map<streamId, { stream, track }>
         audioEls: [],
         audioSources: [],
         analyser,
@@ -1593,11 +1854,14 @@
       };
       peers.set(peerId, peer);
 
+      // Отправляем текущие локальные треки новому участнику
       if (localStream) {
         const micTrack = localStream.getAudioTracks()[0];
-        if (micTrack) {
-          peer.micSender = pc.addTrack(micTrack, localStream);
-        }
+        if (micTrack) peer.micSender = pc.addTrack(micTrack, localStream);
+      }
+      if (camStream) {
+        const camTrack = camStream.getVideoTracks()[0];
+        if (camTrack) peer.camSender = pc.addTrack(camTrack, camStream);
       }
       if (screenStream) {
         screenStream.getTracks().forEach((track) => {
@@ -1668,15 +1932,69 @@
             if (srcNode) { try { srcNode.disconnect(); } catch (_) {} }
           };
         } else if (track.kind === "video") {
-          renderScreenTile(peerId, peer.info.nick || "Экран", stream);
-          track.onended = () => removeScreenTile(peerId);
-          track.onmute = () => {
-            if (!peer.info?.screen) removeScreenTile(peerId);
+          const sid = stream.id || track.id;
+          peer.remoteVideos.set(sid, { stream, track });
+          syncPeerVideos(peerId);
+
+          track.onended = () => {
+            peer.remoteVideos.delete(sid);
+            syncPeerVideos(peerId);
           };
+          track.onunmute = () => syncPeerVideos(peerId);
+          track.onmute = () => syncPeerVideos(peerId);
         }
       };
 
       return peer;
+    }
+
+    // Распределяем входящие видеопотоки участника: веб-камера -> карточка, экран -> верхняя сцена
+    function syncPeerVideos(peerId) {
+      const peer = peers.get(peerId);
+      if (!peer) return;
+      const info = peer.info || {};
+
+      // Оставляем только живые видеотреки
+      const liveEntries = [];
+      for (const [sid, entry] of peer.remoteVideos.entries()) {
+        if (entry.track.readyState === "ended") {
+          peer.remoteVideos.delete(sid);
+        } else {
+          liveEntries.push([sid, entry]);
+        }
+      }
+
+      let camEntry = null;
+      let screenEntry = null;
+
+      if (info.cam && info.camStreamId && peer.remoteVideos.has(info.camStreamId)) {
+        camEntry = peer.remoteVideos.get(info.camStreamId);
+      }
+      if (info.screen && info.screenStreamId && peer.remoteVideos.has(info.screenStreamId)) {
+        screenEntry = peer.remoteVideos.get(info.screenStreamId);
+      }
+
+      // Фоллбэк, если msid-идентификатор отличался в редком браузере
+      if (info.cam && !camEntry) {
+        const candidate = liveEntries.find(([, e]) => e !== screenEntry);
+        if (candidate) camEntry = candidate[1];
+      }
+      if (info.screen && !screenEntry) {
+        const candidate = liveEntries.find(([, e]) => e !== camEntry);
+        if (candidate) screenEntry = candidate[1];
+      }
+
+      if (info.cam && camEntry) {
+        setPeerCardCamera(peerId, camEntry.stream, false);
+      } else {
+        setPeerCardCamera(peerId, null, false);
+      }
+
+      if (info.screen && screenEntry) {
+        renderScreenTile(peerId, info.nick || "Экран", screenEntry.stream);
+      } else {
+        removeScreenTile(peerId);
+      }
     }
 
     function handleSignal(fromId, msg) {
@@ -1735,8 +2053,7 @@
       cleanupPeer(peerId);
       const fresh = ensurePeer(peerId, savedInfo);
       upsertPeerCard(peerId, savedInfo, false);
-      if (!localStream && !screenStream) {
-        // Если мы чистый слушатель, инициируем ICE-перезапуск пустым offer
+      if (!localStream && !camStream && !screenStream) {
         fresh.pc.createOffer({ offerToReceiveAudio: true, offerToReceiveVideo: true })
           .then((offer) => fresh.pc.setLocalDescription(offer))
           .then(() => sendSignal(peerId, { type: "desc", description: fresh.pc.localDescription.toJSON() }))
@@ -1758,6 +2075,82 @@
       removeScreenTile(peerId);
       const card = ui.peersGrid.querySelector(`[data-peer-id="${peerId}"]`);
       if (card) card.remove();
+    }
+
+    // =========================================================================
+    // ВЕБ-КАМЕРА
+    // =========================================================================
+    async function toggleCamera() {
+      if (!currentRoomId) return;
+      if (camStream) {
+        stopCamera();
+        return;
+      }
+      if (!navigator.mediaDevices?.getUserMedia) {
+        toast("Веб-камера не поддерживается этим браузером");
+        return;
+      }
+
+      try {
+        camStream = await acquireCamera();
+      } catch (_) {
+        toast("Нет доступа к веб-камере");
+        return;
+      }
+
+      const [videoTrack] = camStream.getVideoTracks();
+      if (!videoTrack) {
+        camStream.getTracks().forEach((t) => t.stop());
+        camStream = null;
+        return;
+      }
+      videoTrack.onended = () => stopCamera();
+
+      // Сначала обновляем метаданные (camStreamId), чтобы собеседники сразу знали, что это камера
+      await updateMyFirebaseState({ cam: true, camStreamId: camStream.id });
+
+      for (const peer of peers.values()) {
+        peer.camSender = peer.pc.addTrack(videoTrack, camStream);
+      }
+
+      setPeerCardCamera(myId, camStream, true);
+      updateControlsUI();
+    }
+
+    function stopCamera() {
+      if (!camStream) return;
+      camStream.getTracks().forEach((t) => t.stop());
+      camStream = null;
+
+      for (const peer of peers.values()) {
+        if (peer.camSender) {
+          try { peer.pc.removeTrack(peer.camSender); } catch (_) {}
+          peer.camSender = null;
+        }
+      }
+
+      setPeerCardCamera(myId, null, true);
+      updateMyFirebaseState({ cam: false, camStreamId: "" });
+      updateControlsUI();
+    }
+
+    function setPeerCardCamera(peerId, stream, isLocal) {
+      const card = ui.peersGrid.querySelector(`[data-peer-id="${peerId}"]`);
+      if (!card) return;
+      const video = card.querySelector(".peer-cam-video");
+      if (!video) return;
+
+      if (stream) {
+        if (video.srcObject !== stream) {
+          video.srcObject = stream;
+        }
+        video.classList.toggle("mirrored", isLocal);
+        video.play().catch(() => {});
+        card.classList.add("has-cam");
+      } else {
+        video.srcObject = null;
+        card.classList.remove("has-cam");
+      }
     }
 
     // =========================================================================
@@ -1788,6 +2181,8 @@
         videoTrack.onended = () => stopScreenShare();
       }
 
+      await updateMyFirebaseState({ screen: true, screenStreamId: screenStream.id });
+
       for (const peer of peers.values()) {
         screenStream.getTracks().forEach((track) => {
           peer.screenSenders.push(peer.pc.addTrack(track, screenStream));
@@ -1795,7 +2190,6 @@
       }
 
       renderScreenTile(myId, myNick + " (Ваш экран)", screenStream);
-      updateMyFirebaseState({ screen: true });
       updateControlsUI();
     }
 
@@ -1812,7 +2206,7 @@
       }
 
       removeScreenTile(myId);
-      updateMyFirebaseState({ screen: false });
+      updateMyFirebaseState({ screen: false, screenStreamId: "" });
       updateControlsUI();
     }
 
@@ -1849,7 +2243,7 @@
 
       tile.querySelector(".screen-label").textContent = label;
       const video = tile.querySelector("video");
-      video.srcObject = stream;
+      if (video.srcObject !== stream) video.srcObject = stream;
       video.play().catch(() => {});
       ui.screenStage.classList.add("has-streams");
     }
@@ -1863,12 +2257,91 @@
     }
 
     // =========================================================================
+    // СТАТУС «ОТОШЁЛ» (AFK)
+    // =========================================================================
+    function openAwayModal() {
+      if (!currentRoomId) return;
+      if (isAway) {
+        clearAwayStatus();
+        return;
+      }
+      ui.awayReasonInput.value = "";
+      ui.awayAutoMuteToggle.checked = awayAutoMute;
+      ui.awayModal.classList.add("open");
+      setTimeout(() => ui.awayReasonInput.focus(), 50);
+    }
+
+    function setAwayStatus(reasonText) {
+      awayReason = (reasonText || "").trim().slice(0, 60) || "Скоро вернусь";
+      awayAutoMute = ui.awayAutoMuteToggle.checked;
+      isAway = true;
+      awaySince = Date.now();
+      ui.awayModal.classList.remove("open");
+
+      playTone("mute");
+      applyMicState(false);
+      updateMyFirebaseState({
+        away: true,
+        awayReason,
+        awaySince,
+        muted: isEffectivelyMuted()
+      });
+      updateControlsUI();
+      toast(`Статус «Отошёл»: ${awayReason}`);
+    }
+
+    function clearAwayStatus() {
+      if (!isAway) return;
+      isAway = false;
+      awayReason = "";
+      awaySince = null;
+
+      playTone("unmute");
+      applyMicState(false);
+      updateMyFirebaseState({
+        away: false,
+        awayReason: "",
+        awaySince: null,
+        muted: isEffectivelyMuted()
+      });
+      updateControlsUI();
+      toast("Вы вернулись в разговор");
+    }
+
+    // Обновляем счётчики времени отсутствия каждые 15 секунд
+    setInterval(() => {
+      if (!currentRoomId) return;
+      if (isAway) {
+        updateCardAwayBox(myId, { away: true, awayReason, awaySince });
+      }
+      for (const [pid, peer] of peers.entries()) {
+        if (peer.info?.away) {
+          updateCardAwayBox(pid, peer.info);
+        }
+      }
+    }, 15000);
+
+    // =========================================================================
     // КАРТОЧКИ УЧАСТНИКОВ И ИНДИВИДУАЛЬНАЯ ГРОМКОСТЬ
     // =========================================================================
     function applyPeerGain(peer) {
       if (!peer || !audioCtx) return;
       const effective = (isDeafened || peer.localMuted) ? 0 : peer.volume / 100;
       peer.gainNode.gain.setTargetAtTime(effective, audioCtx.currentTime, 0.02);
+    }
+
+    function updateCardAwayBox(peerId, info) {
+      const card = ui.peersGrid.querySelector(`[data-peer-id="${peerId}"]`);
+      if (!card) return;
+      const away = Boolean(info.away);
+      card.classList.toggle("is-away", away);
+      if (!away) return;
+
+      const head = card.querySelector(".peer-away-head");
+      const reasonEl = card.querySelector(".peer-away-reason");
+      const dur = formatAwayDuration(info.awaySince);
+      head.textContent = dur ? `☕ Отошёл · ${dur}` : "☕ Отошёл";
+      reasonEl.textContent = info.awayReason || "Скоро вернусь";
     }
 
     function upsertPeerCard(peerId, info, isSelf) {
@@ -1880,16 +2353,48 @@
         card.className = "peer-card";
         card.dataset.peerId = peerId;
 
+        const media = document.createElement("div");
+        media.className = "peer-media";
+
         const av = document.createElement("div");
         av.className = "peer-avatar";
+
+        const camWrap = document.createElement("div");
+        camWrap.className = "peer-cam-wrap";
+
+        const camVideo = document.createElement("video");
+        camVideo.className = "peer-cam-video";
+        camVideo.autoplay = true;
+        camVideo.playsInline = true;
+        camVideo.muted = true;
+
+        const camFsBtn = document.createElement("button");
+        camFsBtn.className = "cam-fs-btn";
+        camFsBtn.textContent = "⛶";
+        camFsBtn.title = "На весь экран";
+        camFsBtn.onclick = () => {
+          if (camVideo.requestFullscreen) camVideo.requestFullscreen();
+          else if (camVideo.webkitEnterFullscreen) camVideo.webkitEnterFullscreen();
+        };
+
+        camWrap.append(camVideo, camFsBtn);
+        media.append(av, camWrap);
 
         const nameEl = document.createElement("div");
         nameEl.className = "peer-name";
 
+        const awayBox = document.createElement("div");
+        awayBox.className = "peer-away-box";
+        const awayHead = document.createElement("div");
+        awayHead.className = "peer-away-head";
+        const awayReasonEl = document.createElement("div");
+        awayReasonEl.className = "peer-away-reason";
+        awayBox.append(awayHead, awayReasonEl);
+
         const badges = document.createElement("div");
         badges.className = "peer-badges";
 
-        card.append(av, nameEl, badges);
+        card.append(media, nameEl, awayBox, badges);
 
         if (!isSelf) {
           const peer = peers.get(peerId);
@@ -1963,6 +2468,7 @@
       av.textContent = nick.slice(0, 2).toUpperCase();
 
       card.querySelector(".peer-name").textContent = isSelf ? `${nick} (Вы)` : nick;
+      updateCardAwayBox(peerId, info);
 
       const badges = card.querySelector(".peer-badges");
       badges.innerHTML = "";
@@ -1976,6 +2482,7 @@
 
       if (info.deafened) addBadge("🔇 Без звука", "muted");
       else if (info.muted) addBadge("🎙 Выкл", "muted");
+      if (info.cam) addBadge("📷 Камера", "cam");
       if (info.screen) addBadge("🖥 Экран", "live");
 
       if (!isSelf) {
@@ -1995,18 +2502,14 @@
     // =========================================================================
     function isEffectivelyMuted() {
       if (!localStream || isDeafened) return true;
+      if (isAway && awayAutoMute) return true;
       return pttEnabled ? !pttActive : isMuted;
     }
 
     function updateMyFirebaseState(patch) {
-      if (!db || !currentRoomId) return;
-      update(ref(db, `rooms/${currentRoomId}/peers/${myId}`), patch).catch(() => {});
-      upsertPeerCard(myId, {
-        nick: myNick,
-        muted: isEffectivelyMuted(),
-        deafened: isDeafened,
-        screen: Boolean(screenStream)
-      }, true);
+      upsertPeerCard(myId, getMyPeerSnapshot(), true);
+      if (!db || !currentRoomId) return Promise.resolve();
+      return update(ref(db, `rooms/${currentRoomId}/peers/${myId}`), patch).catch(() => {});
     }
 
     function applyMicState(syncDb = true) {
@@ -2020,6 +2523,10 @@
 
     function toggleMute() {
       if (!localStream || !currentRoomId) return;
+      if (isAway) {
+        clearAwayStatus();
+        return;
+      }
       if (isDeafened) {
         isDeafened = false;
         applyDeafenState();
@@ -2078,8 +2585,15 @@
       ui.btnDeafen.textContent = isDeafened ? "🔕 Звук выкл" : "🎧 Звук вкл";
       ui.btnDeafen.classList.toggle("active-danger", isDeafened && Boolean(currentRoomId));
 
+      ui.btnCam.textContent = camStream ? "📷 Выкл камеру" : "📷 Камера";
+      ui.btnCam.classList.toggle("active-good", Boolean(camStream));
+
       ui.btnScreen.textContent = screenStream ? "🛑 Остановить экран" : "🖥 Экран";
       ui.btnScreen.classList.toggle("active-accent", Boolean(screenStream));
+
+      ui.btnAway.textContent = isAway ? "👋 Я вернулся" : "☕ Отошёл";
+      ui.btnAway.classList.toggle("active-warn", isAway);
+
       updatePttUI();
     }
 
@@ -2100,7 +2614,7 @@
 
       if (pttEnabled && e.code === pttKey) {
         e.preventDefault();
-        if (!e.repeat && !isDeafened) {
+        if (!e.repeat && !isDeafened && !(isAway && awayAutoMute)) {
           pttActive = true;
           playTone("ptt_on");
           applyMicState();
@@ -2111,6 +2625,8 @@
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.code === "KeyM") toggleMute();
       else if (e.code === "KeyD") toggleDeafen();
+      else if (e.code === "KeyV") toggleCamera();
+      else if (e.code === "KeyA") openAwayModal();
       else if (e.code === "KeyP") togglePttMode();
     });
 
@@ -2131,7 +2647,7 @@
 
     ui.mobilePttBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (!currentRoomId || !pttEnabled || isDeafened) return;
+      if (!currentRoomId || !pttEnabled || isDeafened || (isAway && awayAutoMute)) return;
       pttActive = true;
       playTone("ptt_on");
       applyMicState();
@@ -2182,7 +2698,7 @@
     }, 75);
 
     // =========================================================================
-    // ТЕКСТОВЫЙ ЧАТ (С БЕЗОПАСНЫМИ КЛИКАБЕЛЬНЫМИ ССЫЛКАМИ)
+    // ТЕКСТОВЫЙ ЧАТ
     // =========================================================================
     function buildSafeTextWithLinks(container, text) {
       const urlRegex = /(https?:\/\/[^\s<]+)/g;
@@ -2310,7 +2826,23 @@
       if (e.target === ui.devicesModal) ui.devicesModal.classList.remove("open");
     });
 
+    // Обработчики модалки «Отошёл»
+    $("closeAwayBtn").onclick = () => ui.awayModal.classList.remove("open");
+    ui.awayModal.addEventListener("click", (e) => {
+      if (e.target === ui.awayModal) ui.awayModal.classList.remove("open");
+    });
+    ui.awayPresets.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-reason]");
+      if (!btn) return;
+      setAwayStatus(btn.dataset.reason);
+    });
+    ui.awayForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      setAwayStatus(ui.awayReasonInput.value);
+    });
+
     ui.micSelect.onchange = () => switchMicrophone(ui.micSelect.value);
+    ui.camSelect.onchange = () => switchCamera(ui.camSelect.value);
     ui.speakerSelect.onchange = () => switchSpeaker(ui.speakerSelect.value);
     ui.sfxToggle.onchange = () => {
       sfxEnabled = ui.sfxToggle.checked;
@@ -2332,7 +2864,9 @@
 
     ui.btnMute.onclick = toggleMute;
     ui.btnDeafen.onclick = toggleDeafen;
+    ui.btnCam.onclick = toggleCamera;
     ui.btnScreen.onclick = toggleScreenShare;
+    ui.btnAway.onclick = openAwayModal;
     ui.btnPttMode.onclick = togglePttMode;
     ui.btnPttBind.onclick = () => {
       isRebindingPtt = !isRebindingPtt;
